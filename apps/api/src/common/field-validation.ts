@@ -10,3 +10,14 @@ export function createFieldValidationException(
     issues: [{ path: [field], message }],
   });
 }
+
+// Para validaciones del servidor que encuentran varios campos con error a la vez.
+export function createFieldErrorsException(
+  fieldErrors: Record<string, string>,
+): BadRequestException {
+  const issues = Object.entries(fieldErrors).map(([field, message]) => ({
+    path: [field],
+    message,
+  }));
+  return new BadRequestException({ message: 'Request body is invalid', issues });
+}

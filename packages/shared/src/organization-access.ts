@@ -190,3 +190,8 @@ export function canAccessInvoices(user: AuthUser): boolean {
   if (canInvoiceMerchants(user)) return true;
   return canViewOwnInvoices(user);
 }
+
+// Aprobar una solicitud crea cuentas y organizaciones, igual que crear organizaciones: solo el superadmin.
+export function canReviewAccountRequests(user: AuthUser): boolean {
+  return user.role === RoleName.Superadmin;
+}
