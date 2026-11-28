@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   OrderStatus,
+  PaymentMethod,
   PreparationStatus,
   findNextPreparationStatus,
   getPreparationStatus,
@@ -24,6 +25,7 @@ function createOrderForm(): OrderForm {
     deliveryLongitude: -87.1907,
     items: [{ name: "Baleada sencilla", quantity: 3, unitPrice: 25 }],
     customerDeliveryFee: 40,
+    paymentMethod: PaymentMethod.Cash,
   };
 }
 
