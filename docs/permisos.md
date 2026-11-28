@@ -4,7 +4,7 @@ Todos los permisos se revisan en el servidor (Nest). Las reglas están en `packa
 
 ## Cómo funciona
 
-- Todas las rutas piden sesión, menos `POST /auth/login`. La sesión viaja como token Bearer y en la base se guarda solo su hash.
+- Todas las rutas piden sesión, menos `POST /auth/login`, `GET /countries`, `GET /tracking/:trackingCode` y las de quien todavía no tiene cuenta: `POST /account-requests/merchant`, `POST /account-requests/driver` y `GET /account-requests/status/:code`. La sesión viaja como token Bearer y en la base se guarda solo su hash.
 - Cada usuario pertenece a una organización. Hay dos tipos:
   - **Plataforma**: Volá!.
   - **Cliente**: la empresa de un comercio.
@@ -40,6 +40,7 @@ Todos los permisos se revisan en el servidor (Nest). Las reglas están en `packa
 | Crear órdenes | Sí, para cualquier comercio | Con permiso `orders.create`, para cualquier comercio | Con permiso `orders.create`, para cualquier comercio | Solo la suya | Con permiso `orders.create`, solo la suya | No |
 | Facturar envíos y registrar pagos | Sí | Sí | Con permiso `invoices.manage` | No | No | No |
 | Ver facturas | Todas | Todas | Todas, con `invoices.manage` | Solo las suyas | No | No |
+| Ver, aprobar y rechazar solicitudes de cuenta | Sí | No | No | No | No | No |
 
 ## Reglas de propiedad del dato
 
@@ -49,6 +50,8 @@ Todos los permisos se revisan en el servidor (Nest). Las reglas están en `packa
 - Una orden pertenece a la organización del comercio de la sucursal de origen. Al crearla, el servidor toma la organización de esa sucursal y revisa que el usuario pueda crear órdenes ahí.
 - La lista de órdenes se filtra en el servidor: quien no puede ver todas solo recibe las de su organización.
 - Al crear usuarios solo se puede elegir `administrator` o `agent`. Superadmin y driver no se crean desde el panel.
+- Pedir una cuenta no requiere sesión. El estado de una solicitud se ve solo con su código, que es aleatorio, y muestra el primer nombre, el estado, las fechas y el motivo del rechazo; nunca el email, el teléfono ni los documentos.
+- Aprobar una solicitud de comercio crea una organización y su `administrator`; aprobar una de motorista crea un `driver` de Volá!. Por eso solo lo hace el superadmin, igual que crear organizaciones.
 - El driver todavía no tiene acciones propias; solo puede iniciar sesión.
 
 ## Reglas en la base de datos
