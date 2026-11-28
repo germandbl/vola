@@ -7,6 +7,7 @@ import {
   canManageDriversOf,
   canManageMerchants,
   canManageOwnDrivers,
+  canReviewAccountRequests,
   canViewOrganization,
 } from "./organization-access.js";
 import { OrganizationType } from "./organizations.js";
@@ -15,6 +16,7 @@ import { RoleName } from "./roles.js";
 
 const CLIENT_ORGANIZATION_ID = 2;
 const OTHER_CLIENT_ORGANIZATION_ID = 3;
+const PLATFORM_ORGANIZATION_ID = 1;
 
 function createClientUser(changes: Partial<AuthUser>): AuthUser {
   return {
@@ -158,8 +160,6 @@ describe("canAssignOrders", () => {
 });
 
 describe("canInvoiceMerchants", () => {
-  const PLATFORM_ORGANIZATION_ID = 1;
-
   it("lets a Volá! agent invoice only with the permission", () => {
     const platformAgent = createClientUser({
       organizationId: PLATFORM_ORGANIZATION_ID,
@@ -179,5 +179,25 @@ describe("canInvoiceMerchants", () => {
       permissions: [Permission.ManageInvoices],
     });
     expect(canInvoiceMerchants(clientAgent)).toBe(false);
+  });
+});
+
+describe("canReviewAccountRequests", () => {
+  it("lets only the superadmin approve or reject account requests", () => {
+    const superadmin = createClientUser({
+      role: RoleName.Superadmin,
+      organizationId: PLATFORM_ORGANIZATION_ID,
+      organizationType: OrganizationType.Platform,
+    });
+    const platformAdministrator = createClientUser({
+      role: RoleName.Administrator,
+      organizationId: PLATFORM_ORGANIZATION_ID,
+      organizationType: OrganizationType.Platform,
+      permissions: Object.values(Permission),
+    });
+    const clientAdministrator = createClientUser({ role: RoleName.Administrator });
+    expect(canReviewAccountRequests(superadmin)).toBe(true);
+    expect(canReviewAccountRequests(platformAdministrator)).toBe(false);
+    expect(canReviewAccountRequests(clientAdministrator)).toBe(false);
   });
 });

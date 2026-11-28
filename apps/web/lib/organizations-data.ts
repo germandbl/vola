@@ -1,5 +1,10 @@
 import "server-only";
 import {
+  accountRequestDetailSchema,
+  accountRequestSummarySchema,
+  type AccountRequestDetail,
+  type AccountRequestStatus,
+  type AccountRequestSummary,
   branchSchema,
   cashSettlementSchema,
   cashWithPlatformSchema,
@@ -222,4 +227,18 @@ export function getSoftwareContract(organizationId: number): Promise<SoftwareCon
 
 export function getOperationMap(): Promise<OperationMap> {
   return getFromApi("/operation-map", operationMapSchema);
+}
+
+export function getAccountRequestsPage(
+  status: AccountRequestStatus,
+  page: number,
+): Promise<Paginated<AccountRequestSummary>> {
+  return getFromApi(
+    `/account-requests?status=${status}&page=${page}`,
+    paginatedSchema(accountRequestSummarySchema),
+  );
+}
+
+export function getAccountRequest(requestId: number): Promise<AccountRequestDetail> {
+  return getFromApi(`/account-requests/${requestId}`, accountRequestDetailSchema);
 }

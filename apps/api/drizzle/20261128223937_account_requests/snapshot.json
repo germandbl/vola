@@ -1,0 +1,899 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "2ed7a869-93a4-44dc-a904-15ba53c45c07",
+  "prevIds": [
+    "caa06d5a-d029-4628-b8ee-b339a42beb89"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "account_request_statuses"
+      ],
+      "writes": [
+        "s|enum|public.account_request_statuses",
+        "n|enum|public.account_request_statuses",
+        "e|enum|public.account_request_statuses",
+        "n|type|public.account_request_statuses"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "account_request_types"
+      ],
+      "writes": [
+        "s|enum|public.account_request_types",
+        "n|enum|public.account_request_types",
+        "e|enum|public.account_request_types",
+        "n|type|public.account_request_types"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "driver_document_kinds"
+      ],
+      "writes": [
+        "s|enum|public.driver_document_kinds",
+        "n|enum|public.driver_document_kinds",
+        "e|enum|public.driver_document_kinds",
+        "n|type|public.driver_document_kinds"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "account_request_documents"
+      ],
+      "writes": [
+        "s|tbl|public.account_request_documents",
+        "n|tbl|public.account_request_documents",
+        "e|tbl|public.account_request_documents",
+        "n|rel|public.account_request_documents",
+        "n|type|public.account_request_documents",
+        "n|rel|public.account_request_documents_pkey",
+        "n|rel|public.account_request_documents_account_request_id_kind_unique"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.driver_document_kinds"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "account_requests"
+      ],
+      "writes": [
+        "s|tbl|public.account_requests",
+        "n|tbl|public.account_requests",
+        "e|tbl|public.account_requests",
+        "n|rel|public.account_requests",
+        "n|type|public.account_requests",
+        "n|rel|public.account_requests_pkey",
+        "n|rel|public.account_requests_code_key"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.account_request_types",
+        "n|enum|public.account_request_statuses"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "account_requests",
+        "account_requests_pending_email_unique"
+      ],
+      "writes": [
+        "s|idx|public.account_requests_pending_email_unique",
+        "n|idx|public.account_requests_pending_email_unique",
+        "e|idx|public.account_requests_pending_email_unique",
+        "n|rel|public.account_requests_pending_email_unique"
+      ],
+      "reads": [
+        "n|tbl|public.account_requests",
+        "n|sch|public",
+        "n|col|public.account_requests.email"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "account_request_documents"
+      ],
+      "writes": [
+        "s|fk|public.account_request_documents.account_request_documents_1ACnTeIvj4hJ_fkey",
+        "n|fk|public.account_request_documents.account_request_documents_1ACnTeIvj4hJ_fkey",
+        "e|fk|public.account_request_documents.account_request_documents_1ACnTeIvj4hJ_fkey",
+        "n|con|public.account_request_documents.account_request_documents_1ACnTeIvj4hJ_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.account_request_documents",
+        "n|sch|public",
+        "n|tbl|public.account_requests",
+        "n|sch|public",
+        "n|col|public.account_request_documents.account_request_id",
+        "n|col|public.account_requests.id",
+        "e|uniqueness|public.account_requests.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "account_requests"
+      ],
+      "writes": [
+        "s|fk|public.account_requests.account_requests_country_id_countries_id_fkey",
+        "n|fk|public.account_requests.account_requests_country_id_countries_id_fkey",
+        "e|fk|public.account_requests.account_requests_country_id_countries_id_fkey",
+        "n|con|public.account_requests.account_requests_country_id_countries_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.account_requests",
+        "n|sch|public",
+        "n|tbl|public.countries",
+        "n|sch|public",
+        "n|col|public.account_requests.country_id",
+        "n|col|public.countries.id",
+        "e|uniqueness|public.countries.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "account_requests"
+      ],
+      "writes": [
+        "s|fk|public.account_requests.account_requests_reviewed_by_user_id_users_id_fkey",
+        "n|fk|public.account_requests.account_requests_reviewed_by_user_id_users_id_fkey",
+        "e|fk|public.account_requests.account_requests_reviewed_by_user_id_users_id_fkey",
+        "n|con|public.account_requests.account_requests_reviewed_by_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.account_requests",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.account_requests.reviewed_by_user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "account_requests"
+      ],
+      "writes": [
+        "s|fk|public.account_requests.account_requests_created_user_id_users_id_fkey",
+        "n|fk|public.account_requests.account_requests_created_user_id_users_id_fkey",
+        "e|fk|public.account_requests.account_requests_created_user_id_users_id_fkey",
+        "n|con|public.account_requests.account_requests_created_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.account_requests",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.account_requests.created_user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "account_request_documents",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "account_requests",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "account_request_statuses",
+        "values": [
+          "pending",
+          "approved",
+          "rejected"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "account_request_types",
+        "values": [
+          "merchant",
+          "driver"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "driver_document_kinds",
+        "values": [
+          "identity_document",
+          "driver_license"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "account_request_documents_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "account_request_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "kind",
+        "type": "driver_document_kinds",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "file_name",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "content_type",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "size_bytes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "content",
+        "type": "bytea",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "account_requests_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "9223372036854775807",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "code",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "type",
+        "type": "account_request_types",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "status",
+        "type": "account_request_statuses",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "name",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "email",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "phone_number",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "password_hash",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "country_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "business_name",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "rejection_reason",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "reviewed_by_user_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "reviewed_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "created_user_id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "account_requests_pending_email_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "email",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" = 'pending'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "account_request_documents_1ACnTeIvj4hJ_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "account_request_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "account_requests",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "account_requests_country_id_countries_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "country_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "countries",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "account_requests_reviewed_by_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "reviewed_by_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "account_requests_created_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "account_request_documents_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "account_requests_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "account_request_documents_account_request_id_kind_unique",
+        "nameExplicit": false,
+        "columns": [
+          "account_request_id",
+          "kind"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "account_requests_code_key",
+        "nameExplicit": false,
+        "columns": [
+          "code"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "account_request_documents_content_type_allowed",
+        "value": "\"content_type\" IN ('application/pdf', 'image/jpeg', 'image/png')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "account_request_documents_size_limit",
+        "value": "\"size_bytes\" > 0 AND \"size_bytes\" <= 2097152",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "account_requests_name_not_blank",
+        "value": "btrim(\"name\") <> ''",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "account_requests_email_lowercase",
+        "value": "\"email\" = lower(\"email\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "account_requests_business_name_only_for_merchants",
+        "value": "(\"type\" = 'merchant') = (\"business_name\" IS NOT NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "account_requests_pending_has_password",
+        "value": "\"status\" <> 'pending' OR \"password_hash\" IS NOT NULL",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "account_requests_reviewed_at_when_reviewed",
+        "value": "(\"status\" = 'pending') = (\"reviewed_at\" IS NULL)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_requests",
+        "name": "account_requests_rejection_reason_when_rejected",
+        "value": "(\"status\" = 'rejected') = (\"rejection_reason\" IS NOT NULL)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

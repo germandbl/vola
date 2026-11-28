@@ -30,6 +30,9 @@ erDiagram
   users ||--o{ team_members : "pertenece"
   users ||--o{ sessions : "abre"
   teams ||--o{ team_members : "tiene"
+  countries ||--o{ account_requests : "tiene"
+  users |o--o{ account_requests : "revisa"
+  account_requests ||--o{ account_request_documents : "lleva"
   drivers ||--o{ driver_merchant_assignments : "trabaja en"
 
   countries {
@@ -200,10 +203,37 @@ erDiagram
     timestamp expires_at
     timestamp created_at
   }
+  account_requests {
+    bigint id PK
+    varchar code UK
+    account_request_types type
+    account_request_statuses status
+    varchar name
+    varchar email
+    varchar phone_number
+    varchar password_hash
+    bigint country_id FK
+    varchar business_name
+    varchar rejection_reason
+    bigint reviewed_by_user_id FK
+    timestamp reviewed_at
+    bigint created_user_id FK
+    timestamp created_at
+  }
+  account_request_documents {
+    bigint id PK
+    bigint account_request_id FK
+    driver_document_kinds kind
+    varchar file_name
+    varchar content_type
+    integer size_bytes
+    bytea content
+    timestamp created_at
+  }
 ```
 
 Relaciones:
-- Uno a muchos: un país tiene muchas organizaciones y muchos motoristas; una organización tiene muchos usuarios, equipos y comercios; un rol tiene muchos usuarios y permisos; un usuario tiene muchos permisos y sesiones; una tarifa de envío tiene muchos rangos; un comercio tiene muchos rangos de tarifa por cantidad de pedidos y muchas sucursales; una sucursal tiene un horario por cada día de la semana; una organización tiene muchos clientes; un cliente, una sucursal y un usuario tienen muchos pedidos; un pedido tiene muchos productos.
+- Uno a muchos: un país tiene muchas organizaciones y muchos motoristas; una organización tiene muchos usuarios, equipos y comercios; un rol tiene muchos usuarios y permisos; un usuario tiene muchos permisos y sesiones; una tarifa de envío tiene muchos rangos; un comercio tiene muchos rangos de tarifa por cantidad de pedidos y muchas sucursales; una sucursal tiene un horario por cada día de la semana; una organización tiene muchos clientes; un cliente, una sucursal y un usuario tienen muchos pedidos; un pedido tiene muchos productos; una solicitud de cuenta tiene muchos documentos; un país tiene muchas solicitudes; un usuario revisa muchas solicitudes.
 - Uno a uno: un usuario puede ser un motorista; un comercio puede tener una tarifa de envío.
 - Muchos a muchos: motoristas y comercios, a través de driver_merchant_assignments (un motorista atiende uno o más comercios); usuarios y equipos, a través de team_members.
 
@@ -357,3 +387,17 @@ Todas las tablas tienen `id` como llave primaria (bigint generado por la base) y
 - NOT NULL: user_id, token_hash, expires_at.
 - UNIQUE: token_hash.
 - CHECK: expires_at tiene que ser posterior a created_at.
+
+### account_requests
+
+- Llaves foráneas: country_id → countries, reviewed_by_user_id → users y created_user_id → users. Al borrar el país: se impide si tiene solicitudes. Al borrar el usuario que revisó o el usuario creado: queda en nulo.
+- NOT NULL: code, type, status, name, email, phone_number, country_id. password_hash solo mientras la solicitud está pendiente: al revisarla se borra. business_name solo en solicitudes de comercio. rejection_reason solo en rechazadas. reviewed_by_user_id, reviewed_at y created_user_id se llenan al revisar.
+- UNIQUE: code. email entre las solicitudes pendientes (índice parcial): una persona no puede tener dos solicitudes en revisión, pero puede volver a pedir si la rechazaron.
+- CHECK: type solo puede ser merchant o driver. status solo puede ser pending, approved o rejected. name no puede estar vacío. email tiene que estar en minúsculas. business_name va si y solo si type es merchant. Una pendiente tiene password_hash. reviewed_at va si y solo si ya no está pendiente. rejection_reason va si y solo si está rechazada.
+
+### account_request_documents
+
+- Llaves foráneas: account_request_id → account_requests. Al borrar la solicitud: se borran sus documentos.
+- NOT NULL: todas las columnas.
+- UNIQUE: account_request_id con kind (un documento de cada tipo por solicitud).
+- CHECK: kind solo puede ser identity_document o driver_license. content_type solo puede ser application/pdf, image/jpeg o image/png. size_bytes mayor que 0 y hasta 2 MB.
