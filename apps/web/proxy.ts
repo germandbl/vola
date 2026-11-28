@@ -9,7 +9,7 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(new URL("/login", request.url));
 }
 
-// seguimiento es público: lo abre el cliente desde el enlace que le mandan, sin cuenta.
+// Públicos: seguimiento lo abre el cliente desde su enlace, y solicitar-cuenta y estado-solicitud quien todavía no tiene usuario.
 export const config = {
-  matcher: ["/((?!login|seguimiento|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!login|seguimiento|solicitar-cuenta|estado-solicitud|_next/static|_next/image|favicon.ico).*)"],
 };

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { LoginForm } from "./LoginForm";
-import { SpeedTrail } from "./SpeedTrail";
+import { SpeedTrail } from "@/components/public/SpeedTrail";
 
 export const metadata: Metadata = {
   title: "Iniciar sesión · Volá!",
@@ -17,9 +18,20 @@ export default function LoginPage() {
           <h1 className="text-2xl font-bold">Entrá a tu panel</h1>
           <LoginForm />
         </div>
-        {/* <p className="text-sm text-muted-foreground">
-          ¿No podés entrar? Pedí ayuda a tu administrador.
-        </p> */}
+        <div className="flex flex-col gap-2 text-sm">
+          <p>
+            ¿Todavía no tenés cuenta?{" "}
+            <Link href="/solicitar-cuenta" className="font-semibold text-accion underline-offset-4 hover:underline">
+              Pedí tu cuenta
+            </Link>
+          </p>
+          <p>
+            ¿Ya la pediste?{" "}
+            <Link href="/estado-solicitud" className="font-semibold text-accion underline-offset-4 hover:underline">
+              Revisá el estado de tu solicitud
+            </Link>
+          </p>
+        </div>
       </div>
     </main>
   );

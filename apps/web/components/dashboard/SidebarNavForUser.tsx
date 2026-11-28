@@ -2,6 +2,7 @@ import {
   canAccessDrivers,
   canAccessInvoices,
   canAccessSettlements,
+  canReviewAccountRequests,
   canViewAllOrganizations,
   canViewOrganization,
   canViewOrders,
@@ -27,6 +28,9 @@ function getNavItems(user: AuthUser): NavItem[] {
   }
   if (canAccessInvoices(user)) {
     items.push({ href: "/facturas", label: "Facturas", icon: "invoices" });
+  }
+  if (canReviewAccountRequests(user)) {
+    items.push({ href: "/solicitudes", label: "Solicitudes", icon: "accountRequests" });
   }
   if (canViewAllOrganizations(user)) {
     items.push({ href: "/organizaciones", label: "Organizaciones", icon: "organizations" });
