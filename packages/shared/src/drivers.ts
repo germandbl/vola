@@ -11,6 +11,8 @@ export const driverFormSchema = userFormSchema.omit({ role: true }).extend({
     .number({ error: "Elegí a quién pertenece el motorista." })
     .int()
     .positive("Elegí a quién pertenece el motorista."),
+  // Solo para motoristas de Volá!: un motorista de cliente trabaja en el país de su organización.
+  countryId: z.number().int().positive().optional(),
   merchantIds: merchantIdsSchema,
 });
 
@@ -38,6 +40,18 @@ export const driverOwnerSchema = z.object({
 });
 
 export type DriverOwner = z.infer<typeof driverOwnerSchema>;
+
+export const DRIVER_COUNTRY_REQUIRED_MESSAGE = "Elegí el país donde trabaja el motorista.";
+
+// Volá! opera en varios países y no tiene uno propio: a sus motoristas se les elige el país donde trabajan.
+export function findDriverCountryError(
+  owner: DriverOwner,
+  countryId: number | undefined,
+): string | null {
+  if (!owner.isPlatform) return null;
+  if (countryId === undefined) return DRIVER_COUNTRY_REQUIRED_MESSAGE;
+  return null;
+}
 
 export const driverSummarySchema = z.object({
   id: z.number(),

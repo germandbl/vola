@@ -81,11 +81,7 @@ export async function createSuperadmin(
   const database = getDatabase(app);
   const [platform] = await database
     .insert(organizations)
-    .values({
-      name: 'Volá!',
-      type: OrganizationType.Platform,
-      countryId: await findCountryId(app, 'HN'),
-    })
+    .values({ name: 'Volá!', type: OrganizationType.Platform })
     .returning({ id: organizations.id });
   const [superadminRole] = await database
     .select({ id: roles.id })

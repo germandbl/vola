@@ -2,6 +2,7 @@
 
 import {
   MIN_PASSWORD_LENGTH,
+  type Country,
   type DriverForm as DriverFormValues,
   type DriverMerchant,
   type DriverOwner,
@@ -21,6 +22,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { useDriverForm, type DriverTextField } from "@/hooks/use-driver-form";
 import type { DriverSaveResult } from "@/lib/driver-actions";
+import { DriverCountryField } from "./DriverCountryField";
 import { MerchantCheckboxes } from "./MerchantCheckboxes";
 import { MerchantMultiSelect } from "./MerchantMultiSelect";
 
@@ -41,6 +43,7 @@ interface DriverFormProps {
   save: (form: DriverFormValues) => Promise<DriverSaveResult>;
   owners: DriverOwner[];
   merchants: DriverMerchant[];
+  countries: Country[];
   // Volá! puede tener muchos comercios para elegir: usa un buscador en lugar de casillas.
   isMerchantSearchable: boolean;
 }
@@ -50,7 +53,13 @@ function describeOwner(owner: DriverOwner): string {
   return owner.name;
 }
 
-export function DriverForm({ save, owners, merchants, isMerchantSearchable }: DriverFormProps) {
+export function DriverForm({
+  save,
+  owners,
+  merchants,
+  countries,
+  isMerchantSearchable,
+}: DriverFormProps) {
   const form = useDriverForm(save, owners, merchants);
   const { fieldErrors, formError } = form.result;
 
@@ -75,6 +84,14 @@ export function DriverForm({ save, owners, merchants, isMerchantSearchable }: Dr
             </Select>
             <FieldError>{fieldErrors.organizationId}</FieldError>
           </Field>
+        )}
+        {form.owner.isPlatform && (
+          <DriverCountryField
+            countries={countries}
+            countryId={form.countryId}
+            error={fieldErrors.countryId}
+            onSelect={form.selectCountry}
+          />
         )}
         <div className="grid gap-7 md:grid-cols-2">
           {TEXT_FIELDS.map(({ field, label, placeholder, type }) => (

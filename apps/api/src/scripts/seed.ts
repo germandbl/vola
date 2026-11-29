@@ -187,11 +187,19 @@ async function insertMerchant(
   }
 }
 
+function findSeedCountryId(
+  context: SeedContext,
+  countryCode: string | null,
+): number | null {
+  if (!countryCode) return null;
+  return requireId(context.countryIds, countryCode);
+}
+
 async function seedOrganization(
   context: SeedContext,
   seedOrganization: SeedOrganization,
 ): Promise<{ organizationId: number; driverIds: number[] }> {
-  const countryId = requireId(context.countryIds, seedOrganization.countryCode);
+  const countryId = findSeedCountryId(context, seedOrganization.countryCode);
   const [organization] = await context.database
     .insert(organizations)
     .values({
@@ -217,7 +225,12 @@ async function seedOrganization(
       await context.database.insert(teamMembers).values({ teamId, userId });
     }
     if (seedUser.role === RoleName.Driver) {
-      driverIds.push(await insertDriver(context, userId, countryId));
+      const driverCountryId =
+        findSeedCountryId(context, seedUser.countryCode ?? null) ?? countryId;
+      if (!driverCountryId) {
+        throw new Error(`Seed driver ${seedUser.email} has no country`);
+      }
+      driverIds.push(await insertDriver(context, userId, driverCountryId));
     }
   }
   return { organizationId: organization.id, driverIds };

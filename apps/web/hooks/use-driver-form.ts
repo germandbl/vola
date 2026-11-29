@@ -1,6 +1,7 @@
 import {
   canDriverServeMerchant,
   driverFormSchema,
+  findDriverCountryError,
   type DriverForm,
   type DriverMerchant,
   type DriverOwner,
@@ -32,6 +33,7 @@ export function useDriverForm(
     password: "",
   });
   const [owner, setOwner] = useState(owners[0]);
+  const [countryId, setCountryId] = useState<number | undefined>(undefined);
   const merchantSelection = useMerchantSelection(findDefaultMerchantIds(owners[0], merchants));
   const [result, setResult] = useState<DriverSaveResult>({ fieldErrors: {} });
   const [isPending, startTransition] = useTransition();
@@ -39,6 +41,10 @@ export function useDriverForm(
 
   function updateField(field: DriverTextField, value: string) {
     setFields((current) => ({ ...current, [field]: value }));
+  }
+
+  function selectCountry(selectedCountryId: string) {
+    setCountryId(Number(selectedCountryId));
   }
 
   function selectOwner(ownerId: string) {
@@ -53,10 +59,14 @@ export function useDriverForm(
     const validation = driverFormSchema.safeParse({
       ...fields,
       organizationId: owner.id,
+      countryId: owner.isPlatform ? countryId : undefined,
       merchantIds: merchantSelection.selectedMerchantIds,
     });
-    if (!validation.success) {
-      setResult({ fieldErrors: toFieldErrors(validation.error.issues) });
+    const countryError = findDriverCountryError(owner, countryId);
+    if (!validation.success || countryError) {
+      const fieldErrors = validation.success ? {} : toFieldErrors(validation.error.issues);
+      if (countryError) fieldErrors.countryId = countryError;
+      setResult({ fieldErrors });
       return;
     }
     startTransition(async () => {
@@ -67,6 +77,7 @@ export function useDriverForm(
   return {
     fields,
     owner,
+    countryId,
     servableMerchants,
     selectedMerchantIds: merchantSelection.selectedMerchantIds,
     toggleMerchants: merchantSelection.toggleMerchants,
@@ -74,6 +85,7 @@ export function useDriverForm(
     isPending,
     updateField,
     selectOwner,
+    selectCountry,
     submit,
   };
 }

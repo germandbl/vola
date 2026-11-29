@@ -50,6 +50,7 @@ export function sendAs(app: INestApplication<App>, token: string) {
     get: (path: string) => withToken(request(server).get(path)),
     post: (path: string) => withToken(request(server).post(path)),
     put: (path: string) => withToken(request(server).put(path)),
+    patch: (path: string) => withToken(request(server).patch(path)),
   };
 }
 
@@ -109,6 +110,8 @@ export async function createAvailableDriver(
       phoneNumber: '+50477776666',
       password: TEST_PASSWORD,
       organizationId,
+      // Lo usa solo un motorista de Volá!; uno de cliente trabaja en el país del cliente.
+      countryId: await findCountryId(app, 'HN'),
       merchantIds,
     })
     .expect(201);
