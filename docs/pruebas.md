@@ -51,6 +51,7 @@ Qué puede salir mal: una orden que salta estados, datos inválidos guardados o 
 | --- | --- | --- |
 | El motorista avanza la orden un paso a la vez, no salta pasos, no mueve una orden terminada y cancela solo con motivo | Unitaria e integración | `orders.spec.ts`, `order-delivery.e2e-spec.ts` |
 | Preparación del comercio y cuándo se puede cambiar de motorista | Unitaria | `orders.spec.ts` |
+| País del motorista: uno de Volá! necesita país; uno de cliente trabaja en el país del cliente. Volá! no tiene país | Unitaria e integración | `drivers.spec.ts`, `drivers.e2e-spec.ts` |
 | Horario de sucursales: días cerrados y horas en orden | Unitaria | `branches.spec.ts` |
 | Contraseñas guardadas con hash y comparadas bien | Unitaria | `passwords.spec.ts` |
 | Documentos de la solicitud: tipo, tamaño y que no falte ninguno | Unitaria e integración | `account-requests.spec.ts`, `account-requests.e2e-spec.ts` |

@@ -17,14 +17,19 @@ import {
 } from "@/components/ui/empty";
 import { getCurrentUser } from "@/lib/current-user";
 import { createDriver } from "@/lib/driver-actions";
-import { getDriverMerchantOptions, getDriverOwnerOptions } from "@/lib/organizations-data";
+import {
+  getCountries,
+  getDriverMerchantOptions,
+  getDriverOwnerOptions,
+} from "@/lib/organizations-data";
 
 export const metadata: Metadata = { title: "Crear motorista · Volá!" };
 
 async function NewDriverContent() {
-  const [owners, merchants, currentUser] = await Promise.all([
+  const [owners, merchants, countries, currentUser] = await Promise.all([
     getDriverOwnerOptions(),
     getDriverMerchantOptions(),
+    getCountries(),
     getCurrentUser(),
   ]);
 
@@ -51,6 +56,7 @@ async function NewDriverContent() {
           save={createDriver}
           owners={owners}
           merchants={merchants}
+          countries={countries}
           isMerchantSearchable={canManageAllDrivers(currentUser)}
         />
       </CardContent>

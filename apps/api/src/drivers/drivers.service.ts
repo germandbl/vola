@@ -7,6 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  DRIVER_COUNTRY_REQUIRED_MESSAGE,
   OrganizationType,
   RoleName,
   canAccessDrivers,
@@ -26,6 +27,7 @@ import {
 import { and, asc, desc, eq, inArray, type SQL } from 'drizzle-orm';
 import { hashPassword } from '../auth/passwords.js';
 import { createFieldValidationException } from '../common/field-validation.js';
+import { CountriesService } from '../countries/countries.service.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { merchants } from '../merchants/merchants.schema.js';
 import { organizations } from '../organizations/organizations.schema.js';
@@ -92,6 +94,7 @@ export class DriversService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
     private readonly usersService: UsersService,
+    private readonly countriesService: CountriesService,
   ) {}
 
   // Volá! ve todos los motoristas; un cliente solo los suyos.
@@ -205,7 +208,14 @@ export class DriversService {
         `A user with email ${form.email} already exists`,
       );
     }
-    const { owner, countryId } = await this.findOwner(form.organizationId);
+    const { owner, organizationCountryId } = await this.findOwner(
+      form.organizationId,
+    );
+    const countryId = await this.findDriverCountryId(
+      owner,
+      organizationCountryId,
+      form.countryId,
+    );
     const merchantIds = await this.findServableMerchantIds(
       owner,
       form.merchantIds,
@@ -274,7 +284,7 @@ export class DriversService {
 
   private async findOwner(
     organizationId: number,
-  ): Promise<{ owner: DriverOwner; countryId: number }> {
+  ): Promise<{ owner: DriverOwner; organizationCountryId: number | null }> {
     const [organization] = await this.database
       .select({
         name: organizations.name,
@@ -289,15 +299,36 @@ export class DriversService {
         'Elegí a quién pertenece el motorista.',
       );
     }
-    if (!organization.countryId) {
-      throw new BadRequestException(
-        `Organization ${organizationId} has no country; set it before creating drivers`,
-      );
-    }
     return {
       owner: toOwner(organizationId, organization.name, organization.type),
-      countryId: organization.countryId,
+      organizationCountryId: organization.countryId,
     };
+  }
+
+  // Volá! no tiene país: su motorista trae el suyo. El de un cliente trabaja en el país del cliente.
+  private async findDriverCountryId(
+    owner: DriverOwner,
+    organizationCountryId: number | null,
+    requestedCountryId: number | undefined,
+  ): Promise<number> {
+    if (!owner.isPlatform) {
+      if (!organizationCountryId) {
+        throw new BadRequestException(
+          `Organization ${owner.id} has no country; set it before creating drivers`,
+        );
+      }
+      return organizationCountryId;
+    }
+    const countryExists =
+      requestedCountryId !== undefined &&
+      (await this.countriesService.existsById(requestedCountryId));
+    if (!countryExists) {
+      throw createFieldValidationException(
+        'countryId',
+        DRIVER_COUNTRY_REQUIRED_MESSAGE,
+      );
+    }
+    return requestedCountryId;
   }
 
   private async findServableMerchantIds(

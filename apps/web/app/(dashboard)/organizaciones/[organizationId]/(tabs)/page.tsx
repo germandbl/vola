@@ -1,4 +1,4 @@
-import { RoleName } from "@vola/shared";
+import { OrganizationType, RoleName } from "@vola/shared";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EditOrganizationCard } from "@/components/organizations/EditOrganizationCard";
@@ -19,7 +19,10 @@ async function OrganizationGeneral({ params }: Pick<OrganizationGeneralPageProps
     getCurrentUser(),
   ]);
 
-  if (currentUser.role === RoleName.Superadmin) {
+  // Volá! no se edita: el formulario pide un país y Volá! opera en varios.
+  const isEditable =
+    currentUser.role === RoleName.Superadmin && organization.type !== OrganizationType.Platform;
+  if (isEditable) {
     return <EditOrganizationCard organization={organization} />;
   }
   return <OrganizationInfoCard organization={organization} />;

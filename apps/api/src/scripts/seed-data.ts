@@ -18,6 +18,8 @@ export interface SeedUser {
   role: RoleName;
   teamName?: string;
   permissions?: Permission[];
+  // Solo los motoristas de Volá!; los de un cliente trabajan en el país del cliente.
+  countryCode?: string;
 }
 
 export interface SeedMerchant {
@@ -34,7 +36,8 @@ export interface SeedMerchant {
 export interface SeedOrganization {
   name: string;
   type: OrganizationType;
-  countryCode: string;
+  // Volá! opera en varios países y no tiene uno propio.
+  countryCode: string | null;
   teamNames: string[];
   users: SeedUser[];
   merchants: SeedMerchant[];
@@ -63,7 +66,7 @@ export const SEED_ORGANIZATIONS: SeedOrganization[] = [
   {
     name: 'Volá!',
     type: OrganizationType.Platform,
-    countryCode: 'HN',
+    countryCode: null,
     teamNames: ['Operaciones', 'Soporte a comercios'],
     merchants: [],
     users: [
@@ -100,18 +103,21 @@ export const SEED_ORGANIZATIONS: SeedOrganization[] = [
         email: 'marvin.turcios@vola.hn',
         phoneNumber: '+50495530218',
         role: RoleName.Driver,
+        countryCode: 'HN',
       },
       {
         name: 'Kevin Ordóñez',
         email: 'kevin.ordonez@vola.hn',
         phoneNumber: '+50488217743',
         role: RoleName.Driver,
+        countryCode: 'HN',
       },
       {
         name: 'Wilmer Cruz',
         email: 'wilmer.cruz@vola.hn',
         phoneNumber: '+50431906625',
         role: RoleName.Driver,
+        countryCode: 'HN',
       },
     ],
   },

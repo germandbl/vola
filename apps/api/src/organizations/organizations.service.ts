@@ -111,7 +111,13 @@ export class OrganizationsService {
     form: OrganizationForm,
   ): Promise<Organization> {
     assertIsSuperadmin(user);
-    await this.findExistingById(organizationId);
+    const organization = await this.findExistingById(organizationId);
+    // Volá! opera en varios países: darle uno haría creer que sus motoristas trabajan solo ahí.
+    if (organization.type === OrganizationType.Platform) {
+      throw new BadRequestException(
+        'The Volá! platform organization has no country and cannot be edited',
+      );
+    }
     await this.assertCountryExists(form.countryId);
 
     await this.database
