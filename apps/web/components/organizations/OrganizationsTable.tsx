@@ -1,5 +1,7 @@
+import type { OrganizationListQuery } from "@vola/shared";
 import { Building2 } from "lucide-react";
 import { ListPagination } from "@/components/ListPagination";
+import { NoMatches } from "@/components/filters/NoMatches";
 import { ViewDetailButton } from "@/components/ViewDetailButton";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -18,15 +20,20 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ORGANIZATION_TYPE_LABEL, formatDate } from "@/lib/labels";
+import { findFilters, hasActiveFilters } from "@/lib/list-query";
 import { getOrganizationsPage } from "@/lib/organizations-data";
 
 interface OrganizationsTableProps {
-  page: number;
+  query: OrganizationListQuery;
 }
 
-export async function OrganizationsTable({ page }: OrganizationsTableProps) {
-  const organizationsPage = await getOrganizationsPage(page);
+export async function OrganizationsTable({ query }: OrganizationsTableProps) {
+  const organizationsPage = await getOrganizationsPage(query);
+  const filters = findFilters(query);
 
+  if (organizationsPage.totalItems === 0 && hasActiveFilters(filters)) {
+    return <NoMatches description="Probá con otro nombre o con otro país." />;
+  }
   if (organizationsPage.totalItems === 0) {
     return (
       <Empty className="border border-solid bg-card">
@@ -77,6 +84,7 @@ export async function OrganizationsTable({ page }: OrganizationsTableProps) {
         basePath="/organizaciones"
         page={organizationsPage.page}
         totalPages={organizationsPage.totalPages}
+        filters={filters}
       />
     </div>
   );

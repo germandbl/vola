@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { enumFilterSchema, searchFilterSchema } from "./list-filters.js";
+import { paginationQuerySchema } from "./pagination.js";
 
 // El efectivo de un motorista de Volá! pasa por Volá! antes de llegar al comercio;
 // el de la flota propia de un comercio va directo al comercio.
@@ -65,6 +67,14 @@ export const cashSettlementSchema = z.object({
 });
 
 export type CashSettlement = z.infer<typeof cashSettlementSchema>;
+
+export const settlementHistoryQuerySchema = paginationQuerySchema.extend({
+  type: enumFilterSchema(SettlementType),
+  // Nombre del motorista o del cliente.
+  search: searchFilterSchema,
+});
+
+export type SettlementHistoryQuery = z.infer<typeof settlementHistoryQuerySchema>;
 
 // Lo que cobraron motoristas de Volá! en las órdenes de un comercio, según en qué paso va.
 export const cashWithPlatformSchema = z.object({

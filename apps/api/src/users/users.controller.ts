@@ -12,12 +12,12 @@ import {
 } from '@nestjs/common';
 import {
   agentPermissionsFormSchema,
-  paginationQuerySchema,
+  userListQuerySchema,
   userFormSchema,
   type AgentPermissionsForm,
   type AuthUser,
   type Paginated,
-  type PaginationQuery,
+  type UserListQuery,
   type UserForm,
   type UserSummary,
 } from '@vola/shared';
@@ -33,12 +33,12 @@ export class UsersController {
   findPage(
     @CurrentUser() user: AuthUser,
     @Param('organizationId', ParseIntPipe) organizationId: number,
-    @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQuery,
+    @Query(new ZodValidationPipe(userListQuerySchema)) query: UserListQuery,
   ): Promise<Paginated<UserSummary>> {
     return this.usersService.findPageByOrganization(
       user,
       organizationId,
-      query.page,
+      query,
     );
   }
 

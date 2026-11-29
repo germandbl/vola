@@ -1,6 +1,7 @@
-import { INVOICE_TYPE_LABEL } from "@vola/shared";
+import { INVOICE_TYPE_LABEL, type InvoiceListQuery } from "@vola/shared";
 import { FileText } from "lucide-react";
 import { ListPagination } from "@/components/ListPagination";
+import { NoMatches } from "@/components/filters/NoMatches";
 import { ViewDetailButton } from "@/components/ViewDetailButton";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import {
@@ -12,16 +13,21 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatDateRange, formatDateTime, formatMoney, formatOrderCount } from "@/lib/labels";
+import { findFilters, hasActiveFilters } from "@/lib/list-query";
 import { getInvoicesPage } from "@/lib/organizations-data";
 import { InvoiceStatusChip } from "./InvoiceStatusChip";
 
 interface InvoicesTableProps {
-  page: number;
+  query: InvoiceListQuery;
 }
 
-export async function InvoicesTable({ page }: InvoicesTableProps) {
-  const invoices = await getInvoicesPage(page);
+export async function InvoicesTable({ query }: InvoicesTableProps) {
+  const invoices = await getInvoicesPage(query);
+  const filters = findFilters(query);
 
+  if (invoices.totalItems === 0 && hasActiveFilters(filters)) {
+    return <NoMatches description="Probá con otro estado o con otro cliente." />;
+  }
   if (invoices.totalItems === 0) {
     return (
       <Empty className="border border-solid bg-card">
@@ -80,7 +86,12 @@ export async function InvoicesTable({ page }: InvoicesTableProps) {
           </TableBody>
         </Table>
       </div>
-      <ListPagination basePath="/facturas" page={page} totalPages={invoices.totalPages} />
+      <ListPagination
+        basePath="/facturas"
+        page={invoices.page}
+        totalPages={invoices.totalPages}
+        filters={filters}
+      />
     </div>
   );
 }

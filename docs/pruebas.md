@@ -53,6 +53,7 @@ Qué puede salir mal: una orden que salta estados, datos inválidos guardados o 
 | Preparación del comercio y cuándo se puede cambiar de motorista | Unitaria | `orders.spec.ts` |
 | País del motorista: uno de Volá! necesita país; uno de cliente trabaja en el país del cliente. Volá! no tiene país | Unitaria e integración | `drivers.spec.ts`, `drivers.e2e-spec.ts` |
 | Comercios que atiende un motorista: uno de cliente, solo los de su cliente; uno de Volá!, solo los de su país | Unitaria e integración | `drivers.spec.ts`, `drivers.e2e-spec.ts` |
+| Filtros de las listas: se aplican en la API, respetan la paginación y un filtro inválido se ignora en vez de fallar | Unitaria e integración | `list-filters.spec.ts`, `list-filters.e2e-spec.ts` |
 | Horario de sucursales: días cerrados y horas en orden | Unitaria | `branches.spec.ts` |
 | Contraseñas guardadas con hash y comparadas bien | Unitaria | `passwords.spec.ts` |
 | Documentos de la solicitud: tipo, tamaño y que no falte ninguno | Unitaria e integración | `account-requests.spec.ts`, `account-requests.e2e-spec.ts` |

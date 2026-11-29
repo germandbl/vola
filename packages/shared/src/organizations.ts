@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { idFilterSchema, searchFilterSchema } from './list-filters.js';
+import { paginationQuerySchema } from './pagination.js';
 
 export const OrganizationType = {
   Merchant: 'merchant',
@@ -19,6 +21,14 @@ export const organizationFormSchema = z.object({
 });
 
 export type OrganizationForm = z.infer<typeof organizationFormSchema>;
+
+export const organizationListQuerySchema = paginationQuerySchema.extend({
+  // Nombre de la organización.
+  search: searchFilterSchema,
+  countryId: idFilterSchema,
+});
+
+export type OrganizationListQuery = z.infer<typeof organizationListQuerySchema>;
 
 export const organizationSchema = z.object({
   id: z.number(),

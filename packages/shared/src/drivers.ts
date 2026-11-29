@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { enumFilterSchema, idFilterSchema, searchFilterSchema } from "./list-filters.js";
 import { orderStatusSchema } from "./orders.js";
 import { userFormSchema } from "./users.js";
 
@@ -67,6 +68,27 @@ export const driverSummarySchema = z.object({
 });
 
 export type DriverSummary = z.infer<typeof driverSummarySchema>;
+
+export const DriverAvailability = {
+  Available: "available",
+  Unavailable: "unavailable",
+} as const;
+
+export type DriverAvailability = (typeof DriverAvailability)[keyof typeof DriverAvailability];
+
+export const DRIVER_AVAILABILITY_LABEL: Record<DriverAvailability, string> = {
+  [DriverAvailability.Available]: "Disponibles",
+  [DriverAvailability.Unavailable]: "No disponibles",
+};
+
+export const driverListQuerySchema = z.object({
+  // Nombre, email o teléfono.
+  search: searchFilterSchema,
+  ownerId: idFilterSchema,
+  availability: enumFilterSchema(DriverAvailability),
+});
+
+export type DriverListQuery = z.infer<typeof driverListQuerySchema>;
 
 export interface MerchantServingDriver {
   owner: DriverOwner;

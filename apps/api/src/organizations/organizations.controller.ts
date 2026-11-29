@@ -10,12 +10,12 @@ import {
 } from '@nestjs/common';
 import {
   organizationFormSchema,
-  paginationQuerySchema,
+  organizationListQuerySchema,
   type AuthUser,
   type Organization,
   type OrganizationForm,
   type Paginated,
-  type PaginationQuery,
+  type OrganizationListQuery,
 } from '@vola/shared';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
@@ -28,9 +28,10 @@ export class OrganizationsController {
   @Get()
   findPage(
     @CurrentUser() user: AuthUser,
-    @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQuery,
+    @Query(new ZodValidationPipe(organizationListQuerySchema))
+    query: OrganizationListQuery,
   ): Promise<Paginated<Organization>> {
-    return this.organizationsService.findPage(user, query.page);
+    return this.organizationsService.findPage(user, query);
   }
 
   @Get(':organizationId')

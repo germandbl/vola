@@ -2,10 +2,12 @@ import {
   RoleName,
   findAssignablePermissions,
   type OrganizationType,
+  type UserListQuery,
   type UserSummary,
 } from "@vola/shared";
 import { Users } from "lucide-react";
 import { ListPagination } from "@/components/ListPagination";
+import { NoMatches } from "@/components/filters/NoMatches";
 import {
   Empty,
   EmptyDescription,
@@ -22,6 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ROLE_LABEL, formatDate } from "@/lib/labels";
+import { findFilters, hasActiveFilters } from "@/lib/list-query";
 import { getOrganizationUsersPage } from "@/lib/organizations-data";
 import { AgentPermissionsDialog } from "./AgentPermissionsDialog";
 
@@ -38,18 +41,22 @@ interface OrganizationUsersTableProps {
   organizationId: number;
   organizationType: OrganizationType;
   canEditPermissions: boolean;
-  page: number;
+  query: UserListQuery;
 }
 
 export async function OrganizationUsersTable({
   organizationId,
   organizationType,
   canEditPermissions,
-  page,
+  query,
 }: OrganizationUsersTableProps) {
-  const usersPage = await getOrganizationUsersPage(organizationId, page);
+  const usersPage = await getOrganizationUsersPage(organizationId, query);
   const assignablePermissions = findAssignablePermissions(organizationType);
+  const filters = findFilters(query);
 
+  if (usersPage.totalItems === 0 && hasActiveFilters(filters)) {
+    return <NoMatches description="Probá con otro nombre o email." />;
+  }
   if (usersPage.totalItems === 0) {
     return (
       <Empty className="border border-solid bg-card">
@@ -116,6 +123,7 @@ export async function OrganizationUsersTable({
         basePath={`/organizaciones/${organizationId}/usuarios`}
         page={usersPage.page}
         totalPages={usersPage.totalPages}
+        filters={filters}
       />
     </div>
   );

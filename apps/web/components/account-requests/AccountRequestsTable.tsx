@@ -1,10 +1,16 @@
-import { ACCOUNT_REQUEST_TYPE_LABEL, AccountRequestStatus } from "@vola/shared";
+import {
+  ACCOUNT_REQUEST_TYPE_LABEL,
+  AccountRequestStatus,
+  type AccountRequestListQuery,
+} from "@vola/shared";
 import { UserRoundPlus } from "lucide-react";
 import { ListPagination } from "@/components/ListPagination";
+import { NoMatches } from "@/components/filters/NoMatches";
 import { ViewDetailButton } from "@/components/ViewDetailButton";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateTime } from "@/lib/labels";
+import { hasActiveFilters } from "@/lib/list-query";
 import { getAccountRequestsPage } from "@/lib/organizations-data";
 import { AccountRequestStatusChip } from "./AccountRequestStatusChip";
 
@@ -24,15 +30,19 @@ const EMPTY_MESSAGE: Record<AccountRequestStatus, { title: string; description: 
 };
 
 interface AccountRequestsTableProps {
-  status: AccountRequestStatus;
+  query: AccountRequestListQuery;
   basePath: string;
-  page: number;
 }
 
-export async function AccountRequestsTable({ status, basePath, page }: AccountRequestsTableProps) {
-  const requests = await getAccountRequestsPage(status, page);
+export async function AccountRequestsTable({ query, basePath }: AccountRequestsTableProps) {
+  const requests = await getAccountRequestsPage(query);
+  const { status } = query;
+  const filters = { search: query.search, type: query.type };
   const isPending = status === AccountRequestStatus.Pending;
 
+  if (requests.totalItems === 0 && hasActiveFilters(filters)) {
+    return <NoMatches description="Probá con otro nombre, email o código." />;
+  }
   if (requests.totalItems === 0) {
     const message = EMPTY_MESSAGE[status];
     return (
@@ -86,7 +96,12 @@ export async function AccountRequestsTable({ status, basePath, page }: AccountRe
           </TableBody>
         </Table>
       </div>
-      <ListPagination basePath={basePath} page={page} totalPages={requests.totalPages} />
+      <ListPagination
+        basePath={basePath}
+        page={requests.page}
+        totalPages={requests.totalPages}
+        filters={filters}
+      />
     </div>
   );
 }
