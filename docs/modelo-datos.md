@@ -227,7 +227,7 @@ erDiagram
     varchar file_name
     varchar content_type
     integer size_bytes
-    bytea content
+    varchar storage_key UK
     timestamp created_at
   }
 ```
@@ -399,5 +399,6 @@ Todas las tablas tienen `id` como llave primaria (bigint generado por la base) y
 
 - Llaves foráneas: account_request_id → account_requests. Al borrar la solicitud: se borran sus documentos.
 - NOT NULL: todas las columnas.
-- UNIQUE: account_request_id con kind (un documento de cada tipo por solicitud).
+- UNIQUE: account_request_id con kind (un documento de cada tipo por solicitud). storage_key.
+- El archivo está en el bucket privado de S3; storage_key es su ruta ahí (ver `docs/decisiones/0004-documentos-en-s3.md`).
 - CHECK: kind solo puede ser identity_document o driver_license. content_type solo puede ser application/pdf, image/jpeg o image/png. size_bytes mayor que 0 y hasta 2 MB.

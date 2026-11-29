@@ -1,7 +1,8 @@
+import { documentDownloadSchema } from "@vola/shared";
 import type { NextRequest } from "next/server";
 import { fetchWithSession } from "@/lib/api-fetch";
 
-// El documento se pide con la sesión del superadmin: la API no es pública y el navegador no tiene el token.
+// La API revisa que sea superadmin y devuelve una URL firmada de S3; el navegador no tiene el token para pedirla directo.
 export async function GET(
   _request: NextRequest,
   context: RouteContext<"/solicitudes/[requestId]/documentos/[documentId]">,
@@ -13,11 +14,9 @@ export async function GET(
   if (!response.ok) {
     return new Response("No encontramos este documento.", { status: response.status });
   }
-  return new Response(response.body, {
-    headers: {
-      "Content-Type": response.headers.get("Content-Type") ?? "application/octet-stream",
-      "Content-Disposition": response.headers.get("Content-Disposition") ?? "inline",
-      "Cache-Control": "private, no-store",
-    },
+  const { url } = documentDownloadSchema.parse(await response.json());
+  return new Response(null, {
+    status: 302,
+    headers: { Location: url, "Cache-Control": "private, no-store" },
   });
 }

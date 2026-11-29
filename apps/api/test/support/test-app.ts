@@ -8,9 +8,11 @@ import { AppModule } from '../../src/app.module.js';
 import { hashPassword } from '../../src/auth/passwords.js';
 import { countries } from '../../src/countries/countries.schema.js';
 import { DATABASE, type Database } from '../../src/database/database.module.js';
+import { DocumentStorageService } from '../../src/document-storage/document-storage.service.js';
 import { organizations } from '../../src/organizations/organizations.schema.js';
 import { roles } from '../../src/roles/roles.schema.js';
 import { users } from '../../src/users/users.schema.js';
+import { FakeDocumentStorage } from './fake-document-storage.js';
 
 export const TEST_PASSWORD = 'motorista-veloz';
 export const SUPERADMIN_EMAIL = 'superadmin@vola.test';
@@ -37,7 +39,10 @@ export async function createTestApp(): Promise<INestApplication<App>> {
   assertDatabaseIsLocal();
   const moduleFixture = await Test.createTestingModule({
     imports: [AppModule],
-  }).compile();
+  })
+    .overrideProvider(DocumentStorageService)
+    .useValue(new FakeDocumentStorage())
+    .compile();
   const app = moduleFixture.createNestApplication();
   await app.init();
   return app;
@@ -45,6 +50,10 @@ export async function createTestApp(): Promise<INestApplication<App>> {
 
 export function getDatabase(app: INestApplication<App>): Database {
   return app.get<Database>(DATABASE);
+}
+
+export function getDocumentStorage(app: INestApplication<App>): FakeDocumentStorage {
+  return app.get<FakeDocumentStorage>(DocumentStorageService);
 }
 
 // Roles, permisos por rol y países vienen de las migraciones y se quedan; lo demás cuelga de organizations.

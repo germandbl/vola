@@ -16,6 +16,7 @@ import {
   type AccountRequestRejectionForm,
   type AccountRequestSummary,
   type AuthUser,
+  type DocumentDownload,
   type Paginated,
 } from '@vola/shared';
 import { and, asc, desc, eq } from 'drizzle-orm';
@@ -29,6 +30,7 @@ import {
 import { drivers } from '../drivers/drivers.schema.js';
 import { organizations } from '../organizations/organizations.schema.js';
 import { users } from '../users/users.schema.js';
+import { DocumentStorageService } from '../document-storage/document-storage.service.js';
 import { UsersService } from '../users/users.service.js';
 import {
   accountRequestDocuments,
@@ -51,12 +53,6 @@ type PendingRequest = typeof accountRequests.$inferSelect & {
   passwordHash: string;
 };
 
-export interface DocumentFile {
-  fileName: string;
-  contentType: string;
-  content: Buffer;
-}
-
 function assertCanReview(user: AuthUser): void {
   if (!canReviewAccountRequests(user)) {
     throw new ForbiddenException('Only a superadmin can review account requests');
@@ -76,6 +72,7 @@ export class AccountRequestReviewsService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
     private readonly usersService: UsersService,
+    private readonly documentStorageService: DocumentStorageService,
   ) {}
 
   async findPage(
@@ -135,17 +132,16 @@ export class AccountRequestReviewsService {
     return { ...toSummary(row), documents };
   }
 
-  async findDocument(
+  async createDocumentDownload(
     user: AuthUser,
     requestId: number,
     documentId: number,
-  ): Promise<DocumentFile> {
+  ): Promise<DocumentDownload> {
     assertCanReview(user);
     const [document] = await this.database
       .select({
         fileName: accountRequestDocuments.fileName,
-        contentType: accountRequestDocuments.contentType,
-        content: accountRequestDocuments.content,
+        storageKey: accountRequestDocuments.storageKey,
       })
       .from(accountRequestDocuments)
       .where(
@@ -159,7 +155,11 @@ export class AccountRequestReviewsService {
         `Document ${documentId} of account request ${requestId} not found`,
       );
     }
-    return document;
+    const url = await this.documentStorageService.createDownloadUrl(
+      document.storageKey,
+      document.fileName,
+    );
+    return { url };
   }
 
   async approve(user: AuthUser, requestId: number): Promise<void> {

@@ -2,6 +2,8 @@
 
 Fecha: semana 7.
 
+Estado: reemplazada por [0004](0004-documentos-en-s3.md).
+
 ## Contexto
 
 Quien pide una cuenta de motorista sube su documento de identidad y su licencia, y el superadmin los revisa antes de aprobar. Es la primera vez que la plataforma recibe archivos. Hoy no hay ningún almacenamiento de archivos configurado: la API y PostgreSQL están en Railway y la web en Vercel. Se esperan pocas solicitudes por semana y cada documento es una foto o un PDF.

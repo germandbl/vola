@@ -173,6 +173,11 @@ export const accountRequestDocumentSchema = z.object({
 
 export type AccountRequestDocument = z.infer<typeof accountRequestDocumentSchema>;
 
+// Una URL firmada de S3 que vence a los pocos minutos.
+export const documentDownloadSchema = z.object({ url: z.string() });
+
+export type DocumentDownload = z.infer<typeof documentDownloadSchema>;
+
 export const accountRequestDetailSchema = accountRequestSummarySchema.extend({
   code: z.string(),
   phoneNumber: z.string(),
