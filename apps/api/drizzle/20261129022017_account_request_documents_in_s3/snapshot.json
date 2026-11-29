@@ -1,0 +1,103 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "3e56e11f-bfa1-426b-986e-dff90fe3efe4",
+  "prevIds": [
+    "2ed7a869-93a4-44dc-a904-15ba53c45c07"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "account_request_documents",
+        "storage_key"
+      ],
+      "writes": [
+        "s|col|public.account_request_documents.storage_key",
+        "n|col|public.account_request_documents.storage_key",
+        "e|col|public.account_request_documents.storage_key"
+      ],
+      "reads": [
+        "n|tbl|public.account_request_documents",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "account_request_documents",
+        "content"
+      ],
+      "writes": [
+        "s|col|public.account_request_documents.content",
+        "n|col|public.account_request_documents.content",
+        "e|col|public.account_request_documents.content"
+      ],
+      "reads": [
+        "n|tbl|public.account_request_documents",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "account_request_documents"
+      ],
+      "writes": [
+        "s|uq|public.account_request_documents.account_request_documents_storage_key_key",
+        "n|uq|public.account_request_documents.account_request_documents_storage_key_key",
+        "e|uq|public.account_request_documents.account_request_documents_storage_key_key",
+        "n|con|public.account_request_documents.account_request_documents_storage_key_key",
+        "n|rel|public.account_request_documents_storage_key_key"
+      ],
+      "reads": [
+        "n|tbl|public.account_request_documents",
+        "n|sch|public",
+        "n|col|public.account_request_documents.storage_key"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "storage_key",
+        "type": "varchar",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "account_request_documents",
+        "name": "account_request_documents_storage_key_key",
+        "nameExplicit": false,
+        "columns": [
+          "storage_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"account_request_documents\",\"content\"]"
+    }
+  ]
+}

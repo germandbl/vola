@@ -1,7 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
   bigint,
-  bytea,
   check,
   integer,
   pgEnum,
@@ -89,7 +88,6 @@ export const accountRequests = pgTable(
   ],
 );
 
-// Los documentos van en la base porque hoy no hay almacenamiento de archivos y son pocos y livianos (ver docs/decisiones).
 export const accountRequestDocuments = pgTable(
   'account_request_documents',
   {
@@ -103,7 +101,8 @@ export const accountRequestDocuments = pgTable(
     fileName: varchar('file_name').notNull(),
     contentType: varchar('content_type').notNull(),
     sizeBytes: integer('size_bytes').notNull(),
-    content: bytea('content').notNull(),
+    // La ruta del archivo en el bucket de S3; la URL para abrirlo se firma cada vez porque el bucket es privado.
+    storageKey: varchar('storage_key').notNull().unique(),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
   (table) => [

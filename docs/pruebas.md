@@ -58,6 +58,7 @@ Qué puede salir mal: una orden que salta estados, datos inválidos guardados o 
 | Solicitud de comercio aprobada: crea la organización y su administrador, que inicia sesión | Integración | `account-requests.e2e-spec.ts` |
 | Solicitud de motorista aprobada: crea un motorista de Volá! | Integración | `account-requests.e2e-spec.ts` |
 | Solicitud rechazada: muestra el motivo, no crea la cuenta y la persona puede volver a pedir | Integración | `account-requests.e2e-spec.ts` |
+| Si falla la subida de un documento, no se guarda la solicitud ni queda ningún archivo en el bucket | Integración | `account-requests.e2e-spec.ts` |
 | Un email con cuenta o con una solicitud en revisión no puede pedir otra | Integración | `account-requests.e2e-spec.ts` |
 | Una solicitud no se aprueba dos veces (409) | Integración | `account-requests.e2e-spec.ts` |
 
@@ -65,6 +66,7 @@ Qué puede salir mal: una orden que salta estados, datos inválidos guardados o 
 
 - **Pantallas de la web y de la app**: cambian seguido y la lógica está en `packages/shared` y en la API, que sí se prueban. En el CI la web pasa lint y compila, y la app de motoristas pasa el chequeo de tipos. Los flujos nuevos se prueban a mano en el navegador antes de mezclar.
 - **Google Maps**: las pruebas usan comercios que cobran por cantidad de órdenes, así no dependen de la red ni de una clave. El cálculo por distancia se prueba en unitarias con la distancia ya dada.
+- **S3**: las pruebas reemplazan el bucket por uno en memoria (`test/support/fake-document-storage.ts`), así ni el CI ni las pruebas locales necesitan credenciales ni tocan el bucket real. La subida real y la URL firmada se prueban a mano.
 - **Ubicación en segundo plano del motorista**: es código nativo de iOS y Android; se prueba a mano en un teléfono.
 
 ## Cómo correrlas

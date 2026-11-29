@@ -7,18 +7,21 @@ import {
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { sendAs } from './support/delivery-setup.js';
+import { FAKE_STORAGE_URL } from './support/fake-document-storage.js';
 import {
   SUPERADMIN_EMAIL,
   TEST_PASSWORD,
   createSuperadmin,
   createTestApp,
   findCountryId,
+  getDocumentStorage,
   logIn,
   resetDatabase,
 } from './support/test-app.js';
 
 const MERCHANT_EMAIL = 'tere@baleadas.test';
 const DRIVER_EMAIL = 'luis@gmail.test';
+const OTHER_DRIVER_EMAIL = 'karla@gmail.test';
 const IDENTITY_PDF = Buffer.from('%PDF-1.4 documento de identidad');
 const LICENSE_PDF = Buffer.from('%PDF-1.4 licencia de conducir');
 
@@ -40,11 +43,11 @@ describe('Account requests (integration): asking for an account and checking its
       });
   }
 
-  function submitDriverRequest(documents: DriverDocumentKind[]) {
+  function submitDriverRequest(documents: DriverDocumentKind[], email = DRIVER_EMAIL) {
     const submission = request(app.getHttpServer())
       .post('/account-requests/driver')
       .field('name', 'Luis Martínez')
-      .field('email', DRIVER_EMAIL)
+      .field('email', email)
       .field('phoneNumber', '+50499998888')
       .field('countryId', String(countryId))
       .field('password', TEST_PASSWORD);
@@ -140,10 +143,12 @@ describe('Account requests (integration): asking for an account and checking its
     );
     const download = await sendAs(app, superadminToken)
       .get(`/account-requests/${requestId}/documents/${license?.id}`)
-      .buffer(true)
-      .expect(200)
-      .expect('Content-Type', 'application/pdf');
-    expect(Buffer.from(download.body as Buffer).equals(LICENSE_PDF)).toBe(true);
+      .expect(200);
+    const storageKey = (download.body.url as string).replace(FAKE_STORAGE_URL, '');
+    expect(storageKey).toMatch(new RegExp(`^account-requests/${code}/driver_license-`));
+    const stored = getDocumentStorage(app).documents.get(storageKey);
+    expect(stored?.content.equals(LICENSE_PDF)).toBe(true);
+    expect(stored?.contentType).toBe('application/pdf');
 
     await sendAs(app, superadminToken)
       .post(`/account-requests/${requestId}/rejection`)
@@ -165,6 +170,19 @@ describe('Account requests (integration): asking for an account and checking its
       .expect(401);
 
     await submitDriverRequest(Object.values(DriverDocumentKind)).expect(201);
+  });
+
+  it('saves nothing and leaves no files in the bucket when an upload fails', async () => {
+    const storage = getDocumentStorage(app);
+    const filesBefore = storage.documents.size;
+    storage.failAfterUploads(1);
+
+    await submitDriverRequest(Object.values(DriverDocumentKind), OTHER_DRIVER_EMAIL).expect(500);
+
+    expect(storage.documents.size).toBe(filesBefore);
+    const pending = await sendAs(app, superadminToken).get('/account-requests').expect(200);
+    const emails = (pending.body.items as { email: string }[]).map((item) => item.email);
+    expect(emails).not.toContain(OTHER_DRIVER_EMAIL);
   });
 
   it('creates a Volá! driver profile when a driver request is approved', async () => {

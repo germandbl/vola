@@ -13,7 +13,7 @@ import {
   type SubmittedAccountRequest,
 } from '@vola/shared';
 import { and, eq } from 'drizzle-orm';
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { hashPassword } from '../auth/passwords.js';
 import {
   createFieldErrorsException,
@@ -21,6 +21,10 @@ import {
 } from '../common/field-validation.js';
 import { CountriesService } from '../countries/countries.service.js';
 import { DATABASE, type Database } from '../database/database.module.js';
+import {
+  DocumentStorageService,
+  type StoredDocument,
+} from '../document-storage/document-storage.service.js';
 import { UsersService } from '../users/users.service.js';
 import {
   accountRequestDocuments,
@@ -52,6 +56,15 @@ function findUploadedDocument(
   return documents[kind]?.[0] ?? null;
 }
 
+function findValidatedDocument(
+  documents: UploadedDocuments,
+  kind: DriverDocumentKind,
+): Express.Multer.File {
+  const file = findUploadedDocument(documents, kind);
+  if (!file) throw new Error(`Document ${kind} was validated but is missing`);
+  return file;
+}
+
 function assertDocumentsAreValid(documents: UploadedDocuments): void {
   const fieldErrors: Record<string, string> = {};
   for (const kind of REQUIRED_DRIVER_DOCUMENTS) {
@@ -66,12 +79,25 @@ function assertDocumentsAreValid(documents: UploadedDocuments): void {
   }
 }
 
+function toStoredDocument(
+  requestCode: string,
+  kind: DriverDocumentKind,
+  file: Express.Multer.File,
+): StoredDocument {
+  return {
+    key: `account-requests/${requestCode}/${kind}-${randomUUID()}`,
+    content: file.buffer,
+    contentType: file.mimetype,
+  };
+}
+
 @Injectable()
 export class AccountRequestsService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
     private readonly countriesService: CountriesService,
     private readonly usersService: UsersService,
+    private readonly documentStorageService: DocumentStorageService,
   ) {}
 
   async submitMerchantRequest(
@@ -92,28 +118,37 @@ export class AccountRequestsService {
     assertDocumentsAreValid(documents);
     await this.assertApplicantCanApply(form);
     const values = await this.toRequestValues(AccountRequestType.Driver, form);
+    const storedDocuments = REQUIRED_DRIVER_DOCUMENTS.map((kind) =>
+      toStoredDocument(values.code, kind, findValidatedDocument(documents, kind)),
+    );
+    await this.uploadDocuments(storedDocuments);
 
-    return this.database.transaction(async (transaction) => {
-      const [created] = await transaction
-        .insert(accountRequests)
-        .values(values)
-        .returning({ id: accountRequests.id, code: accountRequests.code });
-      await transaction.insert(accountRequestDocuments).values(
-        REQUIRED_DRIVER_DOCUMENTS.map((kind) => {
-          const file = findUploadedDocument(documents, kind);
-          if (!file) throw new Error(`Document ${kind} was validated but is missing`);
-          return {
-            accountRequestId: created.id,
-            kind,
-            fileName: file.originalname,
-            contentType: file.mimetype,
-            sizeBytes: file.size,
-            content: file.buffer,
-          };
-        }),
-      );
-      return { code: created.code };
-    });
+    try {
+      return await this.database.transaction(async (transaction) => {
+        const [created] = await transaction
+          .insert(accountRequests)
+          .values(values)
+          .returning({ id: accountRequests.id, code: accountRequests.code });
+        await transaction.insert(accountRequestDocuments).values(
+          REQUIRED_DRIVER_DOCUMENTS.map((kind, index) => {
+            const file = findValidatedDocument(documents, kind);
+            return {
+              accountRequestId: created.id,
+              kind,
+              fileName: file.originalname,
+              contentType: file.mimetype,
+              sizeBytes: file.size,
+              storageKey: storedDocuments[index].key,
+            };
+          }),
+        );
+        return { code: created.code };
+      });
+    } catch (error) {
+      // Sin la solicitud guardada nadie va a abrir esos archivos: se borran para no dejarlos sueltos en el bucket.
+      await this.documentStorageService.delete(storedDocuments.map((document) => document.key));
+      throw error;
+    }
   }
 
   async findPublicStatus(code: string): Promise<PublicAccountRequestStatus> {
@@ -169,6 +204,20 @@ export class AccountRequestsService {
         'email',
         'Ya enviaste una solicitud con ese email. Revisá su estado con tu código.',
       );
+    }
+  }
+
+  // Si falla una subida, se borran las que ya habían entrado antes de responder el error.
+  private async uploadDocuments(storedDocuments: StoredDocument[]): Promise<void> {
+    const uploadedKeys: string[] = [];
+    try {
+      for (const document of storedDocuments) {
+        await this.documentStorageService.upload(document);
+        uploadedKeys.push(document.key);
+      }
+    } catch (error) {
+      await this.documentStorageService.delete(uploadedKeys);
+      throw error;
     }
   }
 

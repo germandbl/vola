@@ -8,7 +8,6 @@ import {
   ParseIntPipe,
   Post,
   Query,
-  StreamableFile,
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
@@ -26,6 +25,7 @@ import {
   type AccountRequestRejectionForm,
   type AccountRequestSummary,
   type AuthUser,
+  type DocumentDownload,
   type DriverAccountRequestForm,
   type MerchantAccountRequestForm,
   type Paginated,
@@ -105,20 +105,16 @@ export class AccountRequestsController {
   }
 
   @Get(':requestId/documents/:documentId')
-  async findDocument(
+  createDocumentDownload(
     @CurrentUser() user: AuthUser,
     @Param('requestId', ParseIntPipe) requestId: number,
     @Param('documentId', ParseIntPipe) documentId: number,
-  ): Promise<StreamableFile> {
-    const document = await this.accountRequestReviewsService.findDocument(
+  ): Promise<DocumentDownload> {
+    return this.accountRequestReviewsService.createDocumentDownload(
       user,
       requestId,
       documentId,
     );
-    return new StreamableFile(document.content, {
-      type: document.contentType,
-      disposition: `inline; filename="${encodeURIComponent(document.fileName)}"`,
-    });
   }
 
   @Post(':requestId/approval')
