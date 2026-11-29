@@ -13,14 +13,20 @@ export function useListFilters(basePath: string, filters: FilterValues) {
   const router = useRouter();
   const appliedSearch = filters.search ?? "";
   const [searchText, setSearchText] = useState(appliedSearch);
-  // La última búsqueda que se pidió: si la URL trae otra (atrás, limpiar filtros), el campo muestra la de la URL.
+  // La última búsqueda que pidió este campo, y la última que se vio en la URL.
   const [requestedSearch, setRequestedSearch] = useState(appliedSearch);
+  const [seenSearch, setSeenSearch] = useState(appliedSearch);
   const [isPending, startTransition] = useTransition();
   const debounceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  if (appliedSearch !== requestedSearch) {
-    setRequestedSearch(appliedSearch);
-    setSearchText(appliedSearch);
+  // Solo cuando la URL cambia por otro lado (atrás del navegador, limpiar filtros) el campo toma su búsqueda.
+  // Si es la búsqueda que pidió este campo, se deja lo escrito: la persona pudo seguir escribiendo mientras cargaba.
+  if (appliedSearch !== seenSearch) {
+    setSeenSearch(appliedSearch);
+    if (appliedSearch !== requestedSearch && !isPending) {
+      setRequestedSearch(appliedSearch);
+      setSearchText(appliedSearch);
+    }
   }
 
   useEffect(() => cancelPendingSearch, []);
