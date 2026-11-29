@@ -16,11 +16,12 @@ export function LiveRefreshToolbar({ description }: LiveRefreshToolbarProps) {
 
   return (
     <div className="flex items-center justify-end gap-3">
-      {/* key: cada ciclo monta una barra nueva, así la animación vuelve a empezar desde cero. */}
+      {/* key: cada ciclo monta una barra nueva, así la animación vuelve a empezar desde cero.
+          En celular se oculta: es solo decorativa y le quita lugar a los filtros. */}
       <div
         aria-hidden="true"
         title={description}
-        className="h-1 w-24 overflow-hidden rounded-full bg-linea motion-reduce:hidden"
+        className="h-1 w-24 overflow-hidden rounded-full bg-linea max-sm:hidden motion-reduce:hidden"
       >
         <div
           key={liveRefresh.cycle}

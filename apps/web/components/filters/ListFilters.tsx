@@ -49,8 +49,13 @@ export function ListFilters({
               type="search"
               placeholder={search.placeholder}
               value={listFilters.searchText}
-              onChange={(event) => listFilters.setSearchText(event.target.value)}
+              onChange={(event) => listFilters.changeSearchText(event.target.value)}
             />
+            {listFilters.isPending && (
+              <InputGroupAddon align="inline-end">
+                <Spinner aria-label="Buscando" />
+              </InputGroupAddon>
+            )}
           </InputGroup>
         </Field>
       )}
@@ -84,12 +89,10 @@ export function ListFilters({
           </Field>
         </>
       )}
-      {/* Mismo alto que los campos para quedar centrados con ellos; crece para dejar las acciones a la derecha. */}
-      <div className="flex h-11 grow items-center gap-2">
-        <Button type="submit" variant="outline" disabled={listFilters.isPending}>
-          {listFilters.isPending && <Spinner data-icon="inline-start" />}
-          Buscar
-        </Button>
+      {/* Al menos el alto de los campos para quedar centrados con ellos; crece para dejar las acciones a la derecha. */}
+      <div className="flex min-h-11 grow flex-wrap items-center gap-2">
+        {/* Sin campo de búsqueda, la carga se muestra acá. */}
+        {listFilters.isPending && !search && <Spinner aria-label="Filtrando" />}
         {listFilters.hasFilters && (
           <Button asChild variant="ghost">
             <Link href={basePath}>

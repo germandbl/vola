@@ -5,7 +5,7 @@ import {
   type AccountRequestStatus,
 } from "@vola/shared";
 import { ListFilters } from "@/components/filters/ListFilters";
-import { readListQuery, toQueryString } from "@/lib/list-query";
+import { readListQuery } from "@/lib/list-query";
 import { AccountRequestsTable } from "./AccountRequestsTable";
 
 const TYPE_OPTIONS = Object.values(AccountRequestType).map((type) => ({
@@ -30,7 +30,6 @@ export async function AccountRequestsGroupContent({ status, basePath, searchPara
   return (
     <div className="flex flex-col gap-4">
       <ListFilters
-        key={toQueryString(filters)}
         basePath={basePath}
         filters={filters}
         search={{ label: "Buscar", placeholder: "Nombre, email, negocio o código" }}

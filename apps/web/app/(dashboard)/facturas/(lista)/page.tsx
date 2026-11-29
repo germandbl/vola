@@ -10,7 +10,7 @@ import { TableSkeleton } from "@/components/TableSkeleton";
 import { ListFilters } from "@/components/filters/ListFilters";
 import { InvoicesTable } from "@/components/invoices/InvoicesTable";
 import { getCurrentUser } from "@/lib/current-user";
-import { readListQuery, toQueryString } from "@/lib/list-query";
+import { readListQuery } from "@/lib/list-query";
 
 export const metadata: Metadata = { title: "Facturas · Volá!" };
 
@@ -33,7 +33,6 @@ async function InvoicesContent({ searchParams }: Pick<InvoicesPageProps, "search
   return (
     <div className="flex flex-col gap-4">
       <ListFilters
-        key={toQueryString(filters)}
         basePath="/facturas"
         filters={filters}
         search={canSearchClients ? { label: "Buscar", placeholder: "Nombre del cliente" } : undefined}
