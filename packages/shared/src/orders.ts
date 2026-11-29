@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { deliveryFeeBasisSchema, feeAmountSchema } from "./delivery-fees.js";
+import { dateFilterSchema, searchFilterSchema } from "./list-filters.js";
 import { paginationQuerySchema } from "./pagination.js";
 import { phoneNumberSchema } from "./users.js";
 
@@ -105,6 +106,11 @@ export const ORDER_GROUP_STATUSES: Record<OrderGroup, OrderStatus[]> = {
 
 export const orderListQuerySchema = paginationQuerySchema.extend({
   group: z.enum(OrderGroup).default(OrderGroup.Active),
+  // Número de orden, cliente final, teléfono, comercio u organización.
+  search: searchFilterSchema,
+  // Días de la región en que se creó la orden, incluyendo los dos.
+  from: dateFilterSchema,
+  to: dateFilterSchema,
 });
 
 export type OrderListQuery = z.infer<typeof orderListQuerySchema>;

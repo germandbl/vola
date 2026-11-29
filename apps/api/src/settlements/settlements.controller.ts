@@ -9,13 +9,13 @@ import {
   Query,
 } from '@nestjs/common';
 import {
-  paginationQuerySchema,
+  settlementHistoryQuerySchema,
   type AuthUser,
   type CashSettlement,
   type CashWithPlatform,
   type DriverPendingCash,
   type Paginated,
-  type PaginationQuery,
+  type SettlementHistoryQuery,
   type PendingDriverCash,
   type PendingMerchantCash,
   type SettlementOrder,
@@ -95,9 +95,10 @@ export class SettlementsController {
   @Get('history')
   findHistory(
     @CurrentUser() user: AuthUser,
-    @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQuery,
+    @Query(new ZodValidationPipe(settlementHistoryQuerySchema))
+    query: SettlementHistoryQuery,
   ): Promise<Paginated<CashSettlement>> {
-    return this.settlementHistoryService.findPage(user, query.page);
+    return this.settlementHistoryService.findPage(user, query);
   }
 
   @Get('me')

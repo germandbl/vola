@@ -6,10 +6,12 @@ import {
   type AuthUser,
   type CashSettlement,
   type Paginated,
+  type SettlementHistoryQuery,
 } from '@vola/shared';
-import { desc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, inArray, or, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { getPageOffset, toPaginated } from '../common/pagination.js';
+import { containsText } from '../common/text-search.js';
 import { countries } from '../countries/countries.schema.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { drivers } from '../drivers/drivers.schema.js';
@@ -35,9 +37,14 @@ export class SettlementHistoryService {
 
   async findPage(
     user: AuthUser,
-    page: number,
+    query: SettlementHistoryQuery,
   ): Promise<Paginated<CashSettlement>> {
-    const visibleSettlements = this.findVisibleSettlements(user);
+    const { page } = query;
+    const visibleSettlements = and(
+      this.findVisibleSettlements(user),
+      query.type ? eq(cashSettlements.type, query.type) : undefined,
+      query.search ? this.involvesSomeoneNamed(query.search) : undefined,
+    );
     const rows = await this.database
       .select({
         id: cashSettlements.id,
@@ -86,6 +93,23 @@ export class SettlementHistoryService {
   }
 
   // Volá! ve todas; un comercio, las que recibió de su flota y de Volá!.
+  // Subconsultas en vez de joins: así el mismo filtro sirve para contar el total de la paginación.
+  private involvesSomeoneNamed(search: string): SQL | undefined {
+    const matchingDrivers = this.database
+      .select({ id: drivers.id })
+      .from(drivers)
+      .innerJoin(users, eq(drivers.userId, users.id))
+      .where(containsText(users.name, search));
+    const matchingOrganizations = this.database
+      .select({ id: organizations.id })
+      .from(organizations)
+      .where(containsText(organizations.name, search));
+    return or(
+      inArray(cashSettlements.driverId, matchingDrivers),
+      inArray(cashSettlements.organizationId, matchingOrganizations),
+    );
+  }
+
   private findVisibleSettlements(user: AuthUser): SQL | undefined {
     if (canSettlePlatformCash(user)) return undefined;
     if (canSettleOwnCash(user)) {

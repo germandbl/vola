@@ -127,14 +127,22 @@ export async function createAvailableDriver(
 export async function createOrder(
   app: INestApplication<App>,
   token: string,
-  { branchId, paymentMethod }: { branchId: number; paymentMethod: PaymentMethod },
+  {
+    branchId,
+    paymentMethod,
+    customer = { name: 'Karla Mejía', phone: '+50499998888' },
+  }: {
+    branchId: number;
+    paymentMethod: PaymentMethod;
+    customer?: { name: string; phone: string };
+  },
 ): Promise<number> {
   const created = await sendAs(app, token)
     .post('/orders')
     .send({
       branchId,
-      customerName: 'Karla Mejía',
-      customerPhone: '+50499998888',
+      customerName: customer.name,
+      customerPhone: customer.phone,
       deliveryAddress: 'Col. Palmira, casa 12',
       deliveryLatitude: 14.0989,
       deliveryLongitude: -87.1907,

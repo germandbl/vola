@@ -14,10 +14,12 @@ import {
   type AuthUser,
   type Organization,
   type OrganizationForm,
+  type OrganizationListQuery,
   type Paginated,
 } from '@vola/shared';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { getPageOffset, toPaginated } from '../common/pagination.js';
+import { containsText } from '../common/text-search.js';
 import { countries } from '../countries/countries.schema.js';
 import { CountriesService } from '../countries/countries.service.js';
 import { DATABASE, type Database } from '../database/database.module.js';
@@ -64,20 +66,26 @@ export class OrganizationsService {
 
   async findPage(
     user: AuthUser,
-    page: number,
+    query: OrganizationListQuery,
   ): Promise<Paginated<Organization>> {
     if (!canViewAllOrganizations(user)) {
       throw new ForbiddenException('You cannot list all organizations');
     }
 
+    const { page } = query;
+    const filters = and(
+      query.search ? containsText(organizations.name, query.search) : undefined,
+      query.countryId ? eq(organizations.countryId, query.countryId) : undefined,
+    );
     const rows = await this.database
       .select(organizationColumns)
       .from(organizations)
       .leftJoin(countries, eq(organizations.countryId, countries.id))
+      .where(filters)
       .orderBy(desc(organizations.createdAt), desc(organizations.id))
       .limit(PAGE_SIZE)
       .offset(getPageOffset(page));
-    const totalItems = await this.database.$count(organizations);
+    const totalItems = await this.database.$count(organizations, filters);
     return toPaginated(rows.map(toOrganization), page, totalItems);
   }
 

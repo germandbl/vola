@@ -19,9 +19,11 @@ import {
   type Paginated,
   type Permission,
   type UserForm,
+  type UserListQuery,
   type UserSummary,
 } from '@vola/shared';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, or } from 'drizzle-orm';
+import { containsText } from '../common/text-search.js';
 import { hashPassword } from '../auth/passwords.js';
 import { getPageOffset, toPaginated } from '../common/pagination.js';
 import { DATABASE, type Database } from '../database/database.module.js';
@@ -111,9 +113,19 @@ export class UsersService {
   async findPageByOrganization(
     currentUser: AuthUser,
     organizationId: number,
-    page: number,
+    query: UserListQuery,
   ): Promise<Paginated<UserSummary>> {
     await this.organizationsService.findById(currentUser, organizationId);
+    const { page } = query;
+    const organizationUsers = and(
+      eq(users.organizationId, organizationId),
+      query.search
+        ? or(
+            containsText(users.name, query.search),
+            containsText(users.email, query.search),
+          )
+        : undefined,
+    );
 
     const rows = await this.database
       .select({
@@ -126,14 +138,11 @@ export class UsersService {
       })
       .from(users)
       .innerJoin(roles, eq(users.roleId, roles.id))
-      .where(eq(users.organizationId, organizationId))
+      .where(organizationUsers)
       .orderBy(desc(users.createdAt), desc(users.id))
       .limit(PAGE_SIZE)
       .offset(getPageOffset(page));
-    const totalItems = await this.database.$count(
-      users,
-      eq(users.organizationId, organizationId),
-    );
+    const totalItems = await this.database.$count(users, organizationUsers);
 
     const permissionsByUser = await this.findOwnPermissionsByUser(
       rows.map((row) => row.id),

@@ -3,7 +3,6 @@ import {
   accountRequestDetailSchema,
   accountRequestSummarySchema,
   type AccountRequestDetail,
-  type AccountRequestStatus,
   type AccountRequestSummary,
   branchSchema,
   cashSettlementSchema,
@@ -46,7 +45,13 @@ import {
   type Organization,
   type CashSettlement,
   type OperationMap,
-  type OrderGroup,
+  type OrderListQuery,
+  type OrganizationListQuery,
+  type UserListQuery,
+  type DriverListQuery,
+  type SettlementHistoryQuery,
+  type InvoiceListQuery,
+  type AccountRequestListQuery,
   type CashWithPlatform,
   type Paginated,
   type PendingDriverCash,
@@ -60,6 +65,7 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { z, type ZodType } from "zod";
 import { fetchWithSession } from "./api-fetch";
+import { toQueryString } from "./list-query";
 
 const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;
@@ -88,10 +94,10 @@ async function getFromApi<T>(path: string, schema: ZodType<T>): Promise<T> {
 }
 
 export function getOrganizationsPage(
-  page: number,
+  query: OrganizationListQuery,
 ): Promise<Paginated<Organization>> {
   return getFromApi(
-    `/organizations?page=${page}`,
+    `/organizations?${toQueryString(query)}`,
     paginatedSchema(organizationSchema),
   );
 }
@@ -103,10 +109,10 @@ export const getOrganization = cache((organizationId: number): Promise<Organizat
 
 export function getOrganizationUsersPage(
   organizationId: number,
-  page: number,
+  query: UserListQuery,
 ): Promise<Paginated<UserSummary>> {
   return getFromApi(
-    `/organizations/${organizationId}/users?page=${page}`,
+    `/organizations/${organizationId}/users?${toQueryString(query)}`,
     paginatedSchema(userSummarySchema),
   );
 }
@@ -165,16 +171,16 @@ export async function getOrganizationMerchant(
   return { organization, merchant };
 }
 
-export function getOrdersPage(group: OrderGroup, page: number): Promise<Paginated<OrderSummary>> {
-  return getFromApi(`/orders?group=${group}&page=${page}`, paginatedSchema(orderSummarySchema));
+export function getOrdersPage(query: OrderListQuery): Promise<Paginated<OrderSummary>> {
+  return getFromApi(`/orders?${toQueryString(query)}`, paginatedSchema(orderSummarySchema));
 }
 
 export function getOrderBranchOptions(): Promise<OrderBranchOption[]> {
   return getFromApi("/orders/branch-options", z.array(orderBranchOptionSchema));
 }
 
-export function getDrivers(): Promise<DriverSummary[]> {
-  return getFromApi("/drivers", z.array(driverSummarySchema));
+export function getDrivers(query: DriverListQuery): Promise<DriverSummary[]> {
+  return getFromApi(`/drivers?${toQueryString(query)}`, z.array(driverSummarySchema));
 }
 
 export function getDriver(driverId: number): Promise<DriverSummary> {
@@ -201,8 +207,13 @@ export function getCashWithPlatform(): Promise<CashWithPlatform> {
   return getFromApi("/settlements/cash-with-platform", cashWithPlatformSchema);
 }
 
-export function getSettlementHistory(page: number): Promise<Paginated<CashSettlement>> {
-  return getFromApi(`/settlements/history?page=${page}`, paginatedSchema(cashSettlementSchema));
+export function getSettlementHistory(
+  query: SettlementHistoryQuery,
+): Promise<Paginated<CashSettlement>> {
+  return getFromApi(
+    `/settlements/history?${toQueryString(query)}`,
+    paginatedSchema(cashSettlementSchema),
+  );
 }
 
 export function getPendingInvoices(): Promise<PendingInvoice[]> {
@@ -213,8 +224,8 @@ export function getPendingSoftwareInvoices(): Promise<PendingSoftwareInvoice[]> 
   return getFromApi("/invoices/software/pending", z.array(pendingSoftwareInvoiceSchema));
 }
 
-export function getInvoicesPage(page: number): Promise<Paginated<InvoiceSummary>> {
-  return getFromApi(`/invoices?page=${page}`, paginatedSchema(invoiceSummarySchema));
+export function getInvoicesPage(query: InvoiceListQuery): Promise<Paginated<InvoiceSummary>> {
+  return getFromApi(`/invoices?${toQueryString(query)}`, paginatedSchema(invoiceSummarySchema));
 }
 
 export function getInvoice(invoiceId: number): Promise<InvoiceDetail> {
@@ -230,11 +241,10 @@ export function getOperationMap(): Promise<OperationMap> {
 }
 
 export function getAccountRequestsPage(
-  status: AccountRequestStatus,
-  page: number,
+  query: AccountRequestListQuery,
 ): Promise<Paginated<AccountRequestSummary>> {
   return getFromApi(
-    `/account-requests?status=${status}&page=${page}`,
+    `/account-requests?${toQueryString(query)}`,
     paginatedSchema(accountRequestSummarySchema),
   );
 }

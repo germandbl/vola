@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { DATE_PATTERN, enumFilterSchema, searchFilterSchema } from "./list-filters.js";
+import { paginationQuerySchema } from "./pagination.js";
 import { contractCurrencySchema } from "./software-contracts.js";
 
 // Volá! factura dos cosas: el envío de las órdenes de sus motoristas y el uso del software por contrato.
@@ -30,7 +32,7 @@ export type InvoiceOrder = z.infer<typeof invoiceOrderSchema>;
 // Un día se escribe como "2026-11-15", igual que el valor de un <input type="date">.
 export const billingDateSchema = z
   .string({ error: "Elegí una fecha." })
-  .regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, "Elegí una fecha válida.");
+  .regex(DATE_PATTERN, "Elegí una fecha válida.");
 
 const invoiceRangeFields = { from: billingDateSchema, to: billingDateSchema };
 
@@ -64,6 +66,26 @@ export const invoiceSummarySchema = z.object({
 });
 
 export type InvoiceSummary = z.infer<typeof invoiceSummarySchema>;
+
+export const InvoicePaymentStatus = {
+  Unpaid: "unpaid",
+  Paid: "paid",
+} as const;
+
+export type InvoicePaymentStatus = (typeof InvoicePaymentStatus)[keyof typeof InvoicePaymentStatus];
+
+export const INVOICE_PAYMENT_STATUS_LABEL: Record<InvoicePaymentStatus, string> = {
+  [InvoicePaymentStatus.Unpaid]: "Sin pagar",
+  [InvoicePaymentStatus.Paid]: "Pagadas",
+};
+
+export const invoiceListQuerySchema = paginationQuerySchema.extend({
+  paymentStatus: enumFilterSchema(InvoicePaymentStatus),
+  // Nombre del cliente.
+  search: searchFilterSchema,
+});
+
+export type InvoiceListQuery = z.infer<typeof invoiceListQuerySchema>;
 
 // Lo que se cobra por el uso del software en un rango, en la moneda del contrato.
 export const softwareChargeSchema = z.object({

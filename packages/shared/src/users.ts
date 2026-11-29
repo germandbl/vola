@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { searchFilterSchema } from './list-filters.js';
+import { paginationQuerySchema } from './pagination.js';
 import { permissionSchema } from './permissions.js';
 import { RoleName, roleNameSchema } from './roles.js';
 
@@ -46,3 +48,10 @@ export const userSummarySchema = z.object({
 });
 
 export type UserSummary = z.infer<typeof userSummarySchema>;
+
+export const userListQuerySchema = paginationQuerySchema.extend({
+  // Nombre o email.
+  search: searchFilterSchema,
+});
+
+export type UserListQuery = z.infer<typeof userListQuerySchema>;

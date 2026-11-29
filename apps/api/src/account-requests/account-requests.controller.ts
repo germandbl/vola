@@ -93,7 +93,7 @@ export class AccountRequestsController {
     @Query(new ZodValidationPipe(accountRequestListQuerySchema))
     query: AccountRequestListQuery,
   ): Promise<Paginated<AccountRequestSummary>> {
-    return this.accountRequestReviewsService.findPage(user, query.status, query.page);
+    return this.accountRequestReviewsService.findPage(user, query);
   }
 
   @Get(':requestId')

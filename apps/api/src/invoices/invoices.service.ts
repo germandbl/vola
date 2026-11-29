@@ -11,14 +11,27 @@ import {
   contractCurrencySchema,
   canInvoiceMerchants,
   canViewOwnInvoices,
+  InvoicePaymentStatus,
   type AuthUser,
+  type InvoiceListQuery,
   type InvoiceDetail,
   type SoftwareInvoiceBreakdown,
   type InvoiceSummary,
   type Paginated,
 } from '@vola/shared';
-import { and, asc, desc, eq, isNull, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
+import { containsText } from '../common/text-search.js';
 import { getPageOffset, toPaginated } from '../common/pagination.js';
 import { countries } from '../countries/countries.schema.js';
 import { DATABASE, type Database } from '../database/database.module.js';
@@ -37,6 +50,14 @@ const invoicedOrderCount = sql<number>`coalesce(
   ${softwareInvoiceDetails.orderCount},
   (select count(*) from ${orders} where ${orders.invoiceId} = ${invoices.id})
 )`.mapWith(Number);
+
+function isInPaymentStatus(
+  status: InvoicePaymentStatus | undefined,
+): SQL | undefined {
+  if (status === InvoicePaymentStatus.Paid) return isNotNull(invoices.paidAt);
+  if (status === InvoicePaymentStatus.Unpaid) return isNull(invoices.paidAt);
+  return undefined;
+}
 
 function toIsoDate(date: Date | null): string | null {
   if (!date) return null;
@@ -62,9 +83,13 @@ export class InvoicesService {
 
   async findPage(
     user: AuthUser,
-    page: number,
+    query: InvoiceListQuery,
   ): Promise<Paginated<InvoiceSummary>> {
-    const visibleInvoices = this.findVisibleInvoices(user);
+    const { page } = query;
+    const visibleInvoices = and(
+      this.findVisibleInvoices(user),
+      this.findListFilters(query),
+    );
     const rows = await this.selectInvoices()
       .where(visibleInvoices)
       .orderBy(desc(invoices.createdAt), desc(invoices.id))
@@ -179,6 +204,21 @@ export class InvoicesService {
   }
 
   // Volá! ve todas; el administrador de un comercio, solo las suyas.
+  private findListFilters(query: InvoiceListQuery): SQL | undefined {
+    return and(
+      isInPaymentStatus(query.paymentStatus),
+      query.search ? this.isOfOrganizationNamed(query.search) : undefined,
+    );
+  }
+
+  private isOfOrganizationNamed(search: string): SQL {
+    const matchingOrganizations = this.database
+      .select({ id: organizations.id })
+      .from(organizations)
+      .where(containsText(organizations.name, search));
+    return inArray(invoices.organizationId, matchingOrganizations);
+  }
+
   private findVisibleInvoices(user: AuthUser): SQL | undefined {
     if (canInvoiceMerchants(user)) return undefined;
     if (canViewOwnInvoices(user)) {

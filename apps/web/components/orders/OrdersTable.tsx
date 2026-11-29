@@ -3,11 +3,12 @@ import {
   canAssignOrders,
   canOrderBeAssigned,
   type AuthUser,
-  type OrderGroup,
+  type OrderListQuery,
   type OrderSummary,
 } from "@vola/shared";
 import { ReceiptText } from "lucide-react";
 import { ListPagination } from "@/components/ListPagination";
+import { NoMatches } from "@/components/filters/NoMatches";
 import { ViewDetailButton } from "@/components/ViewDetailButton";
 import {
   Empty,
@@ -25,6 +26,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/labels";
+import { buildListHref, hasActiveFilters, type ListFilterValues } from "@/lib/list-query";
 import { ORDER_GROUP_EMPTY, ORDER_GROUP_PATH } from "@/lib/order-groups";
 import { getOrdersPage } from "@/lib/organizations-data";
 import { ORDER_DETAIL_PARAM } from "@/lib/order-detail-param";
@@ -42,17 +44,20 @@ function canAssign(user: AuthUser, order: OrderSummary): boolean {
 }
 
 interface OrdersTableProps {
-  group: OrderGroup;
-  page: number;
+  query: OrderListQuery;
+  filters: ListFilterValues;
   showOrganization: boolean;
   currentUser: AuthUser;
 }
 
-export async function OrdersTable({ group, page, showOrganization, currentUser }: OrdersTableProps) {
-  const ordersPage = await getOrdersPage(group, page);
-  const basePath = ORDER_GROUP_PATH[group];
-  const empty = ORDER_GROUP_EMPTY[group];
+export async function OrdersTable({ query, filters, showOrganization, currentUser }: OrdersTableProps) {
+  const ordersPage = await getOrdersPage(query);
+  const basePath = ORDER_GROUP_PATH[query.group];
+  const empty = ORDER_GROUP_EMPTY[query.group];
 
+  if (ordersPage.totalItems === 0 && hasActiveFilters(filters)) {
+    return <NoMatches description="Probá con otro número, cliente, comercio o fecha." />;
+  }
   if (ordersPage.totalItems === 0) {
     return (
       <Empty className="border border-solid bg-card">
@@ -132,7 +137,11 @@ export async function OrdersTable({ group, page, showOrganization, currentUser }
                 <TableCell>{formatDate(order.createdAt)}</TableCell>
                 <TableCell className="text-right">
                   <ViewDetailButton
-                    href={`${basePath}?page=${ordersPage.page}&${ORDER_DETAIL_PARAM}=${order.id}`}
+                    href={buildListHref(basePath, {
+                      ...filters,
+                      page: ordersPage.page,
+                      [ORDER_DETAIL_PARAM]: order.id,
+                    })}
                     shouldScroll={false}
                   />
                 </TableCell>
@@ -145,6 +154,7 @@ export async function OrdersTable({ group, page, showOrganization, currentUser }
         basePath={basePath}
         page={ordersPage.page}
         totalPages={ordersPage.totalPages}
+        filters={filters}
       />
     </div>
   );

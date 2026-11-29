@@ -12,15 +12,18 @@ import {
   PAGE_SIZE,
   RoleName,
   canReviewAccountRequests,
+  normalizeRequestCode,
   type AccountRequestDetail,
+  type AccountRequestListQuery,
   type AccountRequestRejectionForm,
   type AccountRequestSummary,
   type AuthUser,
   type DocumentDownload,
   type Paginated,
 } from '@vola/shared';
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, or, type SQL } from 'drizzle-orm';
 import { getPageOffset, toPaginated } from '../common/pagination.js';
+import { containsText } from '../common/text-search.js';
 import { countries } from '../countries/countries.schema.js';
 import {
   DATABASE,
@@ -59,6 +62,15 @@ function assertCanReview(user: AuthUser): void {
   }
 }
 
+function matchesRequestSearch(search: string): SQL | undefined {
+  return or(
+    containsText(accountRequests.name, search),
+    containsText(accountRequests.email, search),
+    containsText(accountRequests.businessName, search),
+    eq(accountRequests.code, normalizeRequestCode(search)),
+  );
+}
+
 function toSummary<T extends { createdAt: Date; reviewedAt: Date | null }>(row: T) {
   return {
     ...row,
@@ -77,10 +89,15 @@ export class AccountRequestReviewsService {
 
   async findPage(
     user: AuthUser,
-    status: AccountRequestStatus,
-    page: number,
+    query: AccountRequestListQuery,
   ): Promise<Paginated<AccountRequestSummary>> {
     assertCanReview(user);
+    const { status, page } = query;
+    const filters = and(
+      eq(accountRequests.status, status),
+      query.type ? eq(accountRequests.type, query.type) : undefined,
+      query.search ? matchesRequestSearch(query.search) : undefined,
+    );
     // Las pendientes, de la más vieja a la más nueva: se atienden por orden de llegada.
     const order =
       status === AccountRequestStatus.Pending
@@ -90,14 +107,11 @@ export class AccountRequestReviewsService {
       .select(summaryColumns)
       .from(accountRequests)
       .innerJoin(countries, eq(accountRequests.countryId, countries.id))
-      .where(eq(accountRequests.status, status))
+      .where(filters)
       .orderBy(order, asc(accountRequests.id))
       .limit(PAGE_SIZE)
       .offset(getPageOffset(page));
-    const totalItems = await this.database.$count(
-      accountRequests,
-      eq(accountRequests.status, status),
-    );
+    const totalItems = await this.database.$count(accountRequests, filters);
     return toPaginated(rows.map(toSummary), page, totalItems);
   }
 

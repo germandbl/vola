@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import {
   invoiceRangeSchema,
-  paginationQuerySchema,
+  invoiceListQuerySchema,
   softwareInvoiceFormSchema,
   type AuthUser,
   type InvoiceDetail,
@@ -19,7 +19,7 @@ import {
   type InvoiceRange,
   type InvoiceSummary,
   type Paginated,
-  type PaginationQuery,
+  type InvoiceListQuery,
   type PendingInvoice,
   type PendingSoftwareInvoice,
   type SoftwareChargeDetail,
@@ -42,9 +42,9 @@ export class InvoicesController {
   @Get()
   findPage(
     @CurrentUser() user: AuthUser,
-    @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQuery,
+    @Query(new ZodValidationPipe(invoiceListQuerySchema)) query: InvoiceListQuery,
   ): Promise<Paginated<InvoiceSummary>> {
-    return this.invoicesService.findPage(user, query.page);
+    return this.invoicesService.findPage(user, query);
   }
 
   @Get('pending')

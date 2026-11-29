@@ -1,6 +1,12 @@
-import { SETTLEMENT_TYPE_LABEL, SettlementType, type CashSettlement } from "@vola/shared";
+import {
+  SETTLEMENT_TYPE_LABEL,
+  SettlementType,
+  type CashSettlement,
+  type SettlementHistoryQuery,
+} from "@vola/shared";
 import { History } from "lucide-react";
 import { ListPagination } from "@/components/ListPagination";
+import { NoMatches } from "@/components/filters/NoMatches";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import {
   Table,
@@ -11,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatDateTime, formatMoney, formatOrderCount } from "@/lib/labels";
+import { findFilters, hasActiveFilters } from "@/lib/list-query";
 import { getSettlementHistory } from "@/lib/organizations-data";
 
 const PLATFORM_NAME = "Volá!";
@@ -26,12 +33,16 @@ function describeReceiver(settlement: CashSettlement): string {
 }
 
 interface SettlementHistoryTableProps {
-  page: number;
+  query: SettlementHistoryQuery;
 }
 
-export async function SettlementHistoryTable({ page }: SettlementHistoryTableProps) {
-  const history = await getSettlementHistory(page);
+export async function SettlementHistoryTable({ query }: SettlementHistoryTableProps) {
+  const history = await getSettlementHistory(query);
+  const filters = findFilters(query);
 
+  if (history.totalItems === 0 && hasActiveFilters(filters)) {
+    return <NoMatches description="Probá con otro tipo o con otro nombre." />;
+  }
   if (history.totalItems === 0) {
     return (
       <Empty className="border border-solid bg-card">
@@ -78,7 +89,12 @@ export async function SettlementHistoryTable({ page }: SettlementHistoryTablePro
           </TableBody>
         </Table>
       </div>
-      <ListPagination basePath="/liquidaciones/historial" page={page} totalPages={history.totalPages} />
+      <ListPagination
+        basePath="/liquidaciones/historial"
+        page={history.page}
+        totalPages={history.totalPages}
+        filters={filters}
+      />
     </div>
   );
 }

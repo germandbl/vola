@@ -34,6 +34,7 @@ import { DATABASE, type Database } from '../database/database.module.js';
 import { merchants } from '../merchants/merchants.schema.js';
 import { organizations } from '../organizations/organizations.schema.js';
 import { users } from '../users/users.schema.js';
+import { findOrderListFilters } from './order-list-filters.js';
 import { orderItems, orderStatusChanges, orders } from './orders.schema.js';
 import {
   VolaDeliveryFeeService,
@@ -134,6 +135,7 @@ export class OrdersService {
       canViewAllOrders(user)
         ? undefined
         : eq(orders.organizationId, user.organizationId),
+      findOrderListFilters(this.database, query),
     );
     const rows = await this.selectOrderSummaries()
       .where(visibleOrders)

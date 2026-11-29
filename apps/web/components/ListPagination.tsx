@@ -5,14 +5,17 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { buildListHref, type ListFilterValues } from "@/lib/list-query";
 
 interface ListPaginationProps {
   basePath: string;
   page: number;
   totalPages: number;
+  // Los filtros de la lista se mantienen al cambiar de página.
+  filters?: ListFilterValues;
 }
 
-export function ListPagination({ basePath, page, totalPages }: ListPaginationProps) {
+export function ListPagination({ basePath, page, totalPages, filters = {} }: ListPaginationProps) {
   if (totalPages <= 1) return null;
   const hasPreviousPage = page > 1;
   const hasNextPage = page < totalPages;
@@ -27,7 +30,7 @@ export function ListPagination({ basePath, page, totalPages }: ListPaginationPro
           {hasPreviousPage && (
             <PaginationItem>
               <PaginationPrevious
-                href={`${basePath}?page=${page - 1}`}
+                href={buildListHref(basePath, { ...filters, page: page - 1 })}
                 text="Anterior"
                 aria-label="Ir a la página anterior"
               />
@@ -36,7 +39,7 @@ export function ListPagination({ basePath, page, totalPages }: ListPaginationPro
           {hasNextPage && (
             <PaginationItem>
               <PaginationNext
-                href={`${basePath}?page=${page + 1}`}
+                href={buildListHref(basePath, { ...filters, page: page + 1 })}
                 text="Siguiente"
                 aria-label="Ir a la página siguiente"
               />

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { enumFilterSchema, searchFilterSchema } from "./list-filters.js";
 import { paginationQuerySchema } from "./pagination.js";
 import { MIN_PASSWORD_LENGTH, phoneNumberSchema } from "./users.js";
 
@@ -145,6 +146,9 @@ export type PublicAccountRequestStatus = z.infer<typeof publicAccountRequestStat
 
 export const accountRequestListQuerySchema = paginationQuerySchema.extend({
   status: accountRequestStatusSchema.default(AccountRequestStatus.Pending),
+  type: enumFilterSchema(AccountRequestType),
+  // Nombre, email, negocio o código de la solicitud.
+  search: searchFilterSchema,
 });
 
 export type AccountRequestListQuery = z.infer<typeof accountRequestListQuerySchema>;

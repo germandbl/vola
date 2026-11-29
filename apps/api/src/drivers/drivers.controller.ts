@@ -8,15 +8,18 @@ import {
   ParseIntPipe,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import {
   driverAvailabilityFormSchema,
   driverFormSchema,
+  driverListQuerySchema,
   driverLocationFormSchema,
   driverMerchantsFormSchema,
   type AuthUser,
   type DriverAvailabilityForm,
   type DriverForm,
+  type DriverListQuery,
   type DriverLocationForm,
   type DriverMerchant,
   type DriverMerchantsForm,
@@ -33,8 +36,11 @@ export class DriversController {
   constructor(private readonly driversService: DriversService) {}
 
   @Get()
-  findVisible(@CurrentUser() user: AuthUser): Promise<DriverSummary[]> {
-    return this.driversService.findVisible(user);
+  findVisible(
+    @CurrentUser() user: AuthUser,
+    @Query(new ZodValidationPipe(driverListQuerySchema)) query: DriverListQuery,
+  ): Promise<DriverSummary[]> {
+    return this.driversService.findVisible(user, query);
   }
 
   // Antes de ':driverId': Nest prueba las rutas en orden y 'me' no es un número.

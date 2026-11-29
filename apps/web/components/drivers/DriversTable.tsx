@@ -1,7 +1,8 @@
-import type { DriverSummary } from "@vola/shared";
+import type { DriverListQuery, DriverSummary } from "@vola/shared";
 import { Bike } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ViewDetailButton } from "@/components/ViewDetailButton";
+import { NoMatches } from "@/components/filters/NoMatches";
 import {
   Empty,
   EmptyDescription,
@@ -18,6 +19,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatDate } from "@/lib/labels";
+import { hasActiveFilters } from "@/lib/list-query";
 import { getDrivers } from "@/lib/organizations-data";
 
 // Un motorista de la plataforma puede atender comercios de varios clientes, así que se agrupan por cliente.
@@ -38,12 +40,16 @@ function describeMerchants(driver: DriverSummary): string {
 }
 
 interface DriversTableProps {
+  query: DriverListQuery;
   showOwner: boolean;
 }
 
-export async function DriversTable({ showOwner }: DriversTableProps) {
-  const drivers = await getDrivers();
+export async function DriversTable({ query, showOwner }: DriversTableProps) {
+  const drivers = await getDrivers(query);
 
+  if (drivers.length === 0 && hasActiveFilters(query)) {
+    return <NoMatches description="Probá con otro nombre, email o teléfono, o quitá un filtro." />;
+  }
   if (drivers.length === 0) {
     return (
       <Empty className="border border-solid bg-card">

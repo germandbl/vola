@@ -1,14 +1,16 @@
-import { canManageOrganization } from "@vola/shared";
+import { canManageOrganization, userListQuerySchema } from "@vola/shared";
 import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { TableSkeleton } from "@/components/TableSkeleton";
+import { ListFilters } from "@/components/filters/ListFilters";
 import { OrganizationUsersTable } from "@/components/organizations/OrganizationUsersTable";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/current-user";
 import { getOrganization } from "@/lib/organizations-data";
-import { readIdParam, readPageNumber } from "@/lib/route-params";
+import { readListQuery, toQueryString } from "@/lib/list-query";
+import { readIdParam } from "@/lib/route-params";
 
 export const metadata: Metadata = { title: "Usuarios y permisos · Volá!" };
 
@@ -16,7 +18,8 @@ type OrganizationUsersPageProps = PageProps<"/organizaciones/[organizationId]/us
 
 async function OrganizationUsers({ params, searchParams }: OrganizationUsersPageProps) {
   const organizationId = readIdParam((await params).organizationId);
-  const page = readPageNumber((await searchParams).page);
+  const query = await readListQuery(userListQuerySchema, searchParams);
+  const filters = { search: query.search };
   const [currentUser, organization] = await Promise.all([
     getCurrentUser(),
     getOrganization(organizationId),
@@ -36,11 +39,17 @@ async function OrganizationUsers({ params, searchParams }: OrganizationUsersPage
           </Button>
         )}
       </div>
+      <ListFilters
+        key={toQueryString(filters)}
+        basePath={`/organizaciones/${organizationId}/usuarios`}
+        filters={filters}
+        search={{ label: "Buscar", placeholder: "Nombre o email" }}
+      />
       <OrganizationUsersTable
         organizationId={organizationId}
         organizationType={organization.type}
         canEditPermissions={canManage}
-        page={page}
+        query={query}
       />
     </section>
   );

@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import {
   DRIVER_COUNTRY_REQUIRED_MESSAGE,
+  DriverAvailability,
   OrganizationType,
   RoleName,
   canAccessDrivers,
@@ -16,6 +17,7 @@ import {
   canManageDriversOf,
   type AuthUser,
   type DriverForm,
+  type DriverListQuery,
   type DriverMerchant,
   type DriverAvailabilityForm,
   type DriverLocationForm,
@@ -25,9 +27,10 @@ import {
   type DriverProfile,
   type DriverSummary,
 } from '@vola/shared';
-import { and, asc, desc, eq, inArray, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, or, type SQL } from 'drizzle-orm';
 import { hashPassword } from '../auth/passwords.js';
 import { createFieldValidationException } from '../common/field-validation.js';
+import { containsText } from '../common/text-search.js';
 import { CountriesService } from '../countries/countries.service.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { merchants } from '../merchants/merchants.schema.js';
@@ -81,6 +84,14 @@ function toOwner(
   return { id, name, isPlatform: type === OrganizationType.Platform };
 }
 
+function matchesDriverSearch(search: string): SQL | undefined {
+  return or(
+    containsText(users.name, search),
+    containsText(users.email, search),
+    containsText(users.phoneNumber, search),
+  );
+}
+
 function assertIsDriver(user: AuthUser): void {
   if (user.role !== RoleName.Driver) {
     throw new ForbiddenException('Only drivers have a driver profile');
@@ -102,11 +113,24 @@ export class DriversService {
   ) {}
 
   // Volá! ve todos los motoristas; un cliente solo los suyos.
-  async findVisible(user: AuthUser): Promise<DriverSummary[]> {
+  async findVisible(
+    user: AuthUser,
+    query: DriverListQuery,
+  ): Promise<DriverSummary[]> {
     assertCanAccessDrivers(user);
-    const visibleDrivers = canManageAllDrivers(user)
-      ? undefined
-      : eq(users.organizationId, user.organizationId);
+    const visibleDrivers = and(
+      canManageAllDrivers(user)
+        ? undefined
+        : eq(users.organizationId, user.organizationId),
+      query.search ? matchesDriverSearch(query.search) : undefined,
+      query.ownerId ? eq(users.organizationId, query.ownerId) : undefined,
+      query.availability
+        ? eq(
+            drivers.isAvailable,
+            query.availability === DriverAvailability.Available,
+          )
+        : undefined,
+    );
     const rows = await this.selectDrivers()
       .where(visibleDrivers)
       .orderBy(PLATFORM_FIRST, asc(users.name));
