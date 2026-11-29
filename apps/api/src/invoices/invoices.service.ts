@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  type InvoiceOrder,
   InvoiceType,
   PAGE_SIZE,
   contractCurrencySchema,
@@ -110,17 +111,30 @@ export class InvoicesService {
       throw new NotFoundException(`Invoice ${invoiceId} not found`);
     }
 
-    const invoiceOrders = await selectInvoiceOrders(this.database)
-      .where(eq(orders.invoiceId, invoiceId))
-      .orderBy(asc(orders.statusChangedAt));
     return {
       ...toInvoiceDates(invoice),
-      orders: invoiceOrders.map((order) => ({
-        ...order,
-        deliveredAt: order.deliveredAt.toISOString(),
-      })),
       software: await this.findSoftwareBreakdown(invoice.type, invoiceId),
     };
+  }
+
+  async findOrdersPage(
+    user: AuthUser,
+    invoiceId: number,
+    page: number,
+  ): Promise<Paginated<InvoiceOrder>> {
+    await this.findById(user, invoiceId);
+    const ofInvoice = eq(orders.invoiceId, invoiceId);
+    const rows = await selectInvoiceOrders(this.database)
+      .where(ofInvoice)
+      .orderBy(asc(orders.statusChangedAt), asc(orders.id))
+      .limit(PAGE_SIZE)
+      .offset(getPageOffset(page));
+    const totalItems = await this.database.$count(orders, ofInvoice);
+    const items = rows.map((order) => ({
+      ...order,
+      deliveredAt: order.deliveredAt.toISOString(),
+    }));
+    return toPaginated(items, page, totalItems);
   }
 
   async markPaid(user: AuthUser, invoiceId: number): Promise<void> {

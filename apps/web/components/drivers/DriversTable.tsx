@@ -10,6 +10,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { ListPagination } from "@/components/ListPagination";
 import {
   Table,
   TableBody,
@@ -19,8 +20,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatDate } from "@/lib/labels";
-import { hasActiveFilters } from "@/lib/list-query";
-import { getDrivers } from "@/lib/organizations-data";
+import { findFilters, hasActiveFilters } from "@/lib/list-query";
+import { getDriversPage } from "@/lib/organizations-data";
 
 // Un motorista de la plataforma puede atender comercios de varios clientes, así que se agrupan por cliente.
 function describeMerchants(driver: DriverSummary): string {
@@ -45,12 +46,13 @@ interface DriversTableProps {
 }
 
 export async function DriversTable({ query, showOwner }: DriversTableProps) {
-  const drivers = await getDrivers(query);
+  const drivers = await getDriversPage(query);
+  const filters = findFilters(query);
 
-  if (drivers.length === 0 && hasActiveFilters(query)) {
+  if (drivers.totalItems === 0 && hasActiveFilters(filters)) {
     return <NoMatches description="Probá con otro nombre, email o teléfono, o quitá un filtro." />;
   }
-  if (drivers.length === 0) {
+  if (drivers.totalItems === 0) {
     return (
       <Empty className="border border-solid bg-card">
         <EmptyHeader>
@@ -65,43 +67,51 @@ export async function DriversTable({ query, showOwner }: DriversTableProps) {
   }
 
   return (
-    <div className="rounded-xl border bg-card">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Nombre</TableHead>
-            {showOwner && <TableHead>Pertenece a</TableHead>}
-            <TableHead>Email</TableHead>
-            <TableHead>Teléfono</TableHead>
-            <TableHead>Atiende</TableHead>
-            <TableHead>Estado</TableHead>
-            <TableHead>Creado</TableHead>
-            <TableHead>
-              <span className="sr-only">Acciones</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {drivers.map((driver) => (
-            <TableRow key={driver.id}>
-              <TableCell className="font-semibold">{driver.name}</TableCell>
-              {showOwner && <TableCell>{driver.owner.name}</TableCell>}
-              <TableCell>{driver.email}</TableCell>
-              <TableCell>{driver.phoneNumber}</TableCell>
-              <TableCell className="whitespace-normal">{describeMerchants(driver)}</TableCell>
-              <TableCell>
-                <Badge variant={driver.isAvailable ? "secondary" : "outline"}>
-                  {driver.isAvailable ? "Disponible" : "No disponible"}
-                </Badge>
-              </TableCell>
-              <TableCell>{formatDate(driver.createdAt)}</TableCell>
-              <TableCell className="text-right">
-                <ViewDetailButton href={`/motoristas/${driver.id}`} />
-              </TableCell>
+    <div className="flex flex-col gap-4">
+      <div className="rounded-xl border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Nombre</TableHead>
+              {showOwner && <TableHead>Pertenece a</TableHead>}
+              <TableHead>Email</TableHead>
+              <TableHead>Teléfono</TableHead>
+              <TableHead>Atiende</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead>Creado</TableHead>
+              <TableHead>
+                <span className="sr-only">Acciones</span>
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {drivers.items.map((driver) => (
+              <TableRow key={driver.id}>
+                <TableCell className="font-semibold">{driver.name}</TableCell>
+                {showOwner && <TableCell>{driver.owner.name}</TableCell>}
+                <TableCell>{driver.email}</TableCell>
+                <TableCell>{driver.phoneNumber}</TableCell>
+                <TableCell className="whitespace-normal">{describeMerchants(driver)}</TableCell>
+                <TableCell>
+                  <Badge variant={driver.isAvailable ? "secondary" : "outline"}>
+                    {driver.isAvailable ? "Disponible" : "No disponible"}
+                  </Badge>
+                </TableCell>
+                <TableCell>{formatDate(driver.createdAt)}</TableCell>
+                <TableCell className="text-right">
+                  <ViewDetailButton href={`/motoristas/${driver.id}`} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <ListPagination
+        basePath="/motoristas"
+        page={drivers.page}
+        totalPages={drivers.totalPages}
+        filters={filters}
+      />
     </div>
   );
 }

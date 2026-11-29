@@ -112,7 +112,6 @@ export type SoftwareInvoiceBreakdown = z.infer<typeof softwareInvoiceBreakdownSc
 
 export const invoiceDetailSchema = invoiceSummarySchema.extend({
   paidByName: z.string().nullable(),
-  orders: z.array(invoiceOrderSchema),
   software: softwareInvoiceBreakdownSchema.nullable(),
 });
 

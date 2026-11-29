@@ -6,8 +6,12 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
+  type PaginationQuery,
+  type Paginated,
+  paginationQuerySchema,
   merchantFormSchema,
   type AuthUser,
   type Merchant,
@@ -22,11 +26,16 @@ export class MerchantsController {
   constructor(private readonly merchantsService: MerchantsService) {}
 
   @Get('organizations/:organizationId/merchants')
-  findByOrganization(
+  findPageByOrganization(
     @CurrentUser() user: AuthUser,
     @Param('organizationId', ParseIntPipe) organizationId: number,
-  ): Promise<Merchant[]> {
-    return this.merchantsService.findByOrganization(user, organizationId);
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQuery,
+  ): Promise<Paginated<Merchant>> {
+    return this.merchantsService.findPageByOrganization(
+      user,
+      organizationId,
+      query.page,
+    );
   }
 
   @Post('organizations/:organizationId/merchants')

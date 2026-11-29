@@ -66,7 +66,7 @@ describe('Delivery invoices (integration): Volá! bills each delivery once', () 
     const expectedAmount = VOLA_DELIVERY_FEE * DELIVERED_ORDER_COUNT;
 
     const pending = await superadmin.get('/invoices/pending').expect(200);
-    expect(pending.body).toEqual([
+    expect(pending.body.items).toEqual([
       expect.objectContaining({
         organizationId: merchant.organizationId,
         orderCount: DELIVERED_ORDER_COUNT,
@@ -77,13 +77,15 @@ describe('Delivery invoices (integration): Volá! bills each delivery once', () 
     const range = { from: BILLED_DAY, to: BILLED_DAY };
     await superadmin.post(`/invoices/pending/${merchant.organizationId}`).send(range).expect(204);
     const afterInvoice = await superadmin.get('/invoices/pending').expect(200);
-    expect(afterInvoice.body).toEqual([]);
+    expect(afterInvoice.body.items).toEqual([]);
 
     const invoices = await superadmin.get('/invoices').expect(200);
     expect(invoices.body.items).toEqual([
       expect.objectContaining({ amount: expectedAmount, orderCount: DELIVERED_ORDER_COUNT, paidAt: null }),
     ]);
     const invoiceId = invoices.body.items[0].id as number;
+    const invoiceOrders = await superadmin.get(`/invoices/${invoiceId}/orders`).expect(200);
+    expect(invoiceOrders.body.totalItems).toBe(DELIVERED_ORDER_COUNT);
 
     await superadmin.post(`/invoices/${invoiceId}/payment`).expect(204);
     await superadmin.post(`/invoices/${invoiceId}/payment`).expect(409);

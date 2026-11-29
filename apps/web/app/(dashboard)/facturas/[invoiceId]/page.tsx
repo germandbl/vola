@@ -5,18 +5,19 @@ import { Suspense } from "react";
 import { TableSkeleton } from "@/components/TableSkeleton";
 import { InvoiceDetailContent } from "@/components/invoices/InvoiceDetailContent";
 import { Button } from "@/components/ui/button";
-import { readIdParam } from "@/lib/route-params";
+import { readIdParam, readPageNumber } from "@/lib/route-params";
 
 export const metadata: Metadata = { title: "Factura · Volá!" };
 
 type InvoicePageProps = PageProps<"/facturas/[invoiceId]">;
 
-async function InvoiceContent({ params }: Pick<InvoicePageProps, "params">) {
+async function InvoiceContent({ params, searchParams }: InvoicePageProps) {
   const invoiceId = readIdParam((await params).invoiceId);
-  return <InvoiceDetailContent invoiceId={invoiceId} />;
+  const page = readPageNumber((await searchParams).page);
+  return <InvoiceDetailContent invoiceId={invoiceId} page={page} />;
 }
 
-export default function InvoicePage({ params }: InvoicePageProps) {
+export default function InvoicePage({ params, searchParams }: InvoicePageProps) {
   return (
     <div className="flex flex-col gap-6">
       <Button asChild variant="ghost" className="self-start">
@@ -26,7 +27,7 @@ export default function InvoicePage({ params }: InvoicePageProps) {
         </Link>
       </Button>
       <Suspense fallback={<TableSkeleton />}>
-        <InvoiceContent params={params} />
+        <InvoiceContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );

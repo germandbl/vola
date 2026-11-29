@@ -8,6 +8,8 @@ import {
 } from '@nestjs/common';
 import {
   DRIVER_COUNTRY_REQUIRED_MESSAGE,
+  type Paginated,
+  PAGE_SIZE,
   DriverAvailability,
   OrganizationType,
   RoleName,
@@ -30,6 +32,7 @@ import {
 import { and, asc, desc, eq, inArray, or, type SQL } from 'drizzle-orm';
 import { hashPassword } from '../auth/passwords.js';
 import { createFieldValidationException } from '../common/field-validation.js';
+import { getPageOffset, toPaginated } from '../common/pagination.js';
 import { containsText } from '../common/text-search.js';
 import { CountriesService } from '../countries/countries.service.js';
 import { DATABASE, type Database } from '../database/database.module.js';
@@ -113,17 +116,14 @@ export class DriversService {
   ) {}
 
   // Volá! ve todos los motoristas; un cliente solo los suyos.
-  async findVisible(
+  async findPage(
     user: AuthUser,
     query: DriverListQuery,
-  ): Promise<DriverSummary[]> {
+  ): Promise<Paginated<DriverSummary>> {
     assertCanAccessDrivers(user);
+    const { page } = query;
     const visibleDrivers = and(
-      canManageAllDrivers(user)
-        ? undefined
-        : eq(users.organizationId, user.organizationId),
-      query.search ? matchesDriverSearch(query.search) : undefined,
-      query.ownerId ? eq(users.organizationId, query.ownerId) : undefined,
+      this.findVisibleDriverUsers(user, query),
       query.availability
         ? eq(
             drivers.isAvailable,
@@ -133,8 +133,11 @@ export class DriversService {
     );
     const rows = await this.selectDrivers()
       .where(visibleDrivers)
-      .orderBy(PLATFORM_FIRST, asc(users.name));
-    return this.withMerchants(rows);
+      .orderBy(PLATFORM_FIRST, asc(users.name), asc(drivers.id))
+      .limit(PAGE_SIZE)
+      .offset(getPageOffset(page));
+    const totalItems = await this.database.$count(drivers, visibleDrivers);
+    return toPaginated(await this.withMerchants(rows), page, totalItems);
   }
 
   async findById(user: AuthUser, driverId: number): Promise<DriverSummary> {
@@ -300,11 +303,31 @@ export class DriversService {
     return this.findById(user, driverId);
   }
 
+  // Subconsulta en vez de join: así el mismo filtro sirve para contar el total de la paginación.
+  private findVisibleDriverUsers(
+    user: AuthUser,
+    query: DriverListQuery,
+  ): SQL | undefined {
+    const userConditions = and(
+      this.findManageableOrganizations(user, users.organizationId),
+      query.search ? matchesDriverSearch(query.search) : undefined,
+      query.ownerId ? eq(users.organizationId, query.ownerId) : undefined,
+    );
+    if (!userConditions) return undefined;
+    const matchingUsers = this.database
+      .select({ id: users.id })
+      .from(users)
+      .where(userConditions);
+    return inArray(drivers.userId, matchingUsers);
+  }
+
   // undefined: todas las organizaciones (Volá!); si no, solo la del cliente.
   private findManageableOrganizations(
     user: AuthUser,
     organizationColumn:
-      typeof organizations.id | typeof merchants.organizationId,
+      | typeof organizations.id
+      | typeof merchants.organizationId
+      | typeof users.organizationId,
   ): SQL | undefined {
     if (canManageAllDrivers(user)) return undefined;
     return eq(organizationColumn, user.organizationId);

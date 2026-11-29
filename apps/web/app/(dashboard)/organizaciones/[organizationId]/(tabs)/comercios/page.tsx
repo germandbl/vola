@@ -7,14 +7,15 @@ import { TableSkeleton } from "@/components/TableSkeleton";
 import { MerchantsTable } from "@/components/merchants/MerchantsTable";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/current-user";
-import { readIdParam } from "@/lib/route-params";
+import { readIdParam, readPageNumber } from "@/lib/route-params";
 
 export const metadata: Metadata = { title: "Comercios · Volá!" };
 
 type OrganizationMerchantsPageProps = PageProps<"/organizaciones/[organizationId]/comercios">;
 
-async function OrganizationMerchants({ params }: Pick<OrganizationMerchantsPageProps, "params">) {
+async function OrganizationMerchants({ params, searchParams }: OrganizationMerchantsPageProps) {
   const organizationId = readIdParam((await params).organizationId);
+  const page = readPageNumber((await searchParams).page);
   const currentUser = await getCurrentUser();
 
   return (
@@ -30,15 +31,15 @@ async function OrganizationMerchants({ params }: Pick<OrganizationMerchantsPageP
           </Button>
         )}
       </div>
-      <MerchantsTable organizationId={organizationId} />
+      <MerchantsTable organizationId={organizationId} page={page} />
     </section>
   );
 }
 
-export default function OrganizationMerchantsPage({ params }: OrganizationMerchantsPageProps) {
+export default function OrganizationMerchantsPage(props: OrganizationMerchantsPageProps) {
   return (
     <Suspense fallback={<TableSkeleton />}>
-      <OrganizationMerchants params={params} />
+      <OrganizationMerchants {...props} />
     </Suspense>
   );
 }

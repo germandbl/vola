@@ -48,7 +48,7 @@ export async function OrdersGroupContent({ group, searchParams }: OrdersGroupCon
   if (group !== OrderGroup.Active) return <div className="flex flex-col gap-4">{content}</div>;
   return (
     <LiveRefreshProvider>
-      <div className="flex flex-col gap-3">
+      <div className="flex gap-3 justify-between">
         <LiveRefreshToolbar description="Las órdenes activas se actualizan solas cada 10 segundos." />
         {content}
       </div>
