@@ -3,7 +3,11 @@ import { DRIVER_COUNTRY_REQUIRED_MESSAGE } from '@vola/shared';
 import { eq } from 'drizzle-orm';
 import { App } from 'supertest/types.js';
 import { drivers } from '../src/drivers/drivers.schema.js';
-import { createMerchantWithBranch, sendAs } from './support/delivery-setup.js';
+import {
+  createMerchantWithBranch,
+  sendAs,
+  type MerchantSetup,
+} from './support/delivery-setup.js';
 import {
   SUPERADMIN_EMAIL,
   TEST_PASSWORD,
@@ -19,9 +23,14 @@ describe('Drivers (integration): the country each driver works in', () => {
   let app: INestApplication<App>;
   let superadminToken: string;
   let platformOrganizationId: number;
-  let merchantSetup: { organizationId: number; merchantId: number };
+  let merchantSetup: MerchantSetup;
+  let guatemalanMerchant: MerchantSetup;
+  let salvadoranMerchant: MerchantSetup;
 
-  function createDriver(email: string, fields: { organizationId: number; countryId?: number }) {
+  function createDriver(
+    email: string,
+    fields: { organizationId: number; countryId?: number; merchantIds?: number[] },
+  ) {
     return sendAs(app, superadminToken)
       .post('/drivers')
       .send({
@@ -48,6 +57,13 @@ describe('Drivers (integration): the country each driver works in', () => {
     ({ platformOrganizationId } = await createSuperadmin(app));
     superadminToken = await logIn(app, SUPERADMIN_EMAIL);
     merchantSetup = await createMerchantWithBranch(app, superadminToken, 'Baleadas Doña Mary');
+    guatemalanMerchant = await createMerchantWithBranch(app, superadminToken, 'Café Las Lomas', 'GT');
+    salvadoranMerchant = await createMerchantWithBranch(
+      app,
+      superadminToken,
+      'Pupusería La Ceibita',
+      'SV',
+    );
   });
 
   afterAll(async () => {
@@ -61,14 +77,37 @@ describe('Drivers (integration): the country each driver works in', () => {
     const inGuatemala = await createDriver('karla@vola.test', {
       organizationId: platformOrganizationId,
       countryId: guatemalaId,
+      merchantIds: [guatemalanMerchant.merchantId],
     }).expect(201);
     const inElSalvador = await createDriver('mario@vola.test', {
       organizationId: platformOrganizationId,
       countryId: elSalvadorId,
+      merchantIds: [salvadoranMerchant.merchantId],
     }).expect(201);
 
     expect(await findDriverCountryId(inGuatemala.body.id as number)).toBe(guatemalaId);
     expect(await findDriverCountryId(inElSalvador.body.id as number)).toBe(elSalvadorId);
+  });
+
+  it('lets a Volá! driver serve only merchants of the country of the driver', async () => {
+    const outOfCountry = await createDriver('ana@vola.test', {
+      organizationId: platformOrganizationId,
+      countryId: await findCountryId(app, 'GT'),
+      merchantIds: [guatemalanMerchant.merchantId, merchantSetup.merchantId],
+    }).expect(400);
+    expect(outOfCountry.body.issues).toEqual([
+      { path: ['merchantIds'], message: 'Un motorista de Volá! solo atiende comercios de su país.' },
+    ]);
+
+    const driver = await createDriver('ana@vola.test', {
+      organizationId: platformOrganizationId,
+      countryId: await findCountryId(app, 'GT'),
+      merchantIds: [guatemalanMerchant.merchantId],
+    }).expect(201);
+    await sendAs(app, superadminToken)
+      .put(`/drivers/${driver.body.id}/merchants`)
+      .send({ merchantIds: [salvadoranMerchant.merchantId] })
+      .expect(400);
   });
 
   it('asks for the country of a Volá! driver', async () => {

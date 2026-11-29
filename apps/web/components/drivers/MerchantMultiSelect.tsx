@@ -21,6 +21,8 @@ interface MerchantMultiSelectProps {
   merchants: DriverMerchant[];
   selectedMerchantIds: number[];
   error?: string;
+  // Lo que se muestra cuando no hay ningún comercio para elegir, no cuando la búsqueda no encuentra nada.
+  emptyMessage?: string;
   onToggle: (merchantIds: number[], isSelected: boolean) => void;
 }
 
@@ -28,6 +30,7 @@ export function MerchantMultiSelect({
   merchants,
   selectedMerchantIds,
   error,
+  emptyMessage = "Todavía no hay comercios.",
   onToggle,
 }: MerchantMultiSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -60,7 +63,9 @@ export function MerchantMultiSelect({
           <Command>
             <CommandInput placeholder="Ej. Doña Mary" />
             <CommandList>
-              <CommandEmpty>No encontramos comercios con ese nombre.</CommandEmpty>
+              <CommandEmpty>
+                {merchants.length === 0 ? emptyMessage : "No encontramos comercios con ese nombre."}
+              </CommandEmpty>
               {groups.map((group) => {
                 const groupMerchantIds = group.merchants.map((merchant) => merchant.id);
                 const isWholeGroupSelected = groupMerchantIds.every((id) =>

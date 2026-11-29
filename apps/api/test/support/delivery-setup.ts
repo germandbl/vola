@@ -58,11 +58,12 @@ export async function createMerchantWithBranch(
   app: INestApplication<App>,
   superadminToken: string,
   name: string,
+  countryCode = 'HN',
 ): Promise<MerchantSetup> {
   const superadmin = sendAs(app, superadminToken);
   const organization = await superadmin
     .post('/organizations')
-    .send({ name, countryId: await findCountryId(app, 'HN') })
+    .send({ name, countryId: await findCountryId(app, countryCode) })
     .expect(201);
   const organizationId = organization.body.id as number;
   const merchant = await superadmin

@@ -287,7 +287,7 @@ Todas las tablas tienen `id` como llave primaria (bigint generado por la base) y
 
 - Llaves foráneas: user_id → users y country_id → countries. Al borrar el usuario: se borra el motorista. Al borrar el país: se impide si tiene motoristas.
 - NOT NULL: user_id, country_id, is_available. is_available arranca en falso: el motorista se marca disponible cuando empieza a trabajar.
-- country_id: un motorista de cliente trabaja en el país de su cliente. A un motorista de Volá! se le elige el país al crearlo, o es el que puso en su solicitud de cuenta.
+- country_id: un motorista de cliente trabaja en el país de su cliente. A un motorista de Volá! se le elige el país al crearlo, o es el que puso en su solicitud de cuenta. Un motorista de Volá! solo atiende comercios de clientes de su país.
 - UNIQUE: user_id.
 - CHECK: ninguno.
 

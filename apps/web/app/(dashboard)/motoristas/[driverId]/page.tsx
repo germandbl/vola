@@ -25,7 +25,7 @@ async function DriverContent({ params }: Pick<DriverPageProps, "params">) {
     getCurrentUser(),
   ]);
   const servableMerchants = merchants.filter((merchant) =>
-    canDriverServeMerchant(driver.owner, merchant),
+    canDriverServeMerchant(driver, merchant),
   );
 
   return (
