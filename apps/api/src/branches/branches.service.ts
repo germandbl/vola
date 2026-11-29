@@ -6,6 +6,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  type Paginated,
+  PAGE_SIZE,
   canManageMerchants,
   type AuthUser,
   type Branch,
@@ -14,6 +16,7 @@ import {
   type OpeningHours,
 } from '@vola/shared';
 import { and, asc, eq, ne } from 'drizzle-orm';
+import { getPageOffset, toPaginated } from '../common/pagination.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { MerchantsService } from '../merchants/merchants.service.js';
 import { branchOpeningHours, branches } from './branches.schema.js';
@@ -58,17 +61,22 @@ export class BranchesService {
     private readonly merchantsService: MerchantsService,
   ) {}
 
-  async findByMerchant(
+  async findPageByMerchant(
     user: AuthUser,
     merchantId: number,
-  ): Promise<BranchSummary[]> {
+    page: number,
+  ): Promise<Paginated<BranchSummary>> {
     await this.merchantsService.findById(user, merchantId);
+    const ofMerchant = eq(branches.merchantId, merchantId);
     const rows = await this.database
       .select(branchSummaryColumns)
       .from(branches)
-      .where(eq(branches.merchantId, merchantId))
-      .orderBy(asc(branches.name));
-    return rows.map(toBranchSummary);
+      .where(ofMerchant)
+      .orderBy(asc(branches.name), asc(branches.id))
+      .limit(PAGE_SIZE)
+      .offset(getPageOffset(page));
+    const totalItems = await this.database.$count(branches, ofMerchant);
+    return toPaginated(rows.map(toBranchSummary), page, totalItems);
   }
 
   async findById(user: AuthUser, branchId: number): Promise<Branch> {

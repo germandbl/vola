@@ -6,6 +6,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  type Paginated,
+  PAGE_SIZE,
   OrganizationType,
   RoleName,
   SettlementReceiver,
@@ -17,7 +19,8 @@ import {
   type PendingDriverCash,
   type SettlementOrder,
 } from '@vola/shared';
-import { and, asc, eq, inArray, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, type SQL } from 'drizzle-orm';
+import { getPageOffset, toPaginated } from '../common/pagination.js';
 import { countries } from '../countries/countries.schema.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { drivers } from '../drivers/drivers.schema.js';
@@ -43,7 +46,21 @@ interface DriverOwner {
 export class DriverSettlementsService {
   constructor(@Inject(DATABASE) private readonly database: Database) {}
 
-  async findPending(user: AuthUser): Promise<PendingDriverCash[]> {
+  async findPendingPage(
+    user: AuthUser,
+    page: number,
+  ): Promise<Paginated<PendingDriverCash>> {
+    const rows = await this.selectPending(user)
+      .orderBy(asc(driverUsers.name), asc(drivers.id))
+      .limit(PAGE_SIZE)
+      .offset(getPageOffset(page));
+    const [{ totalItems }] = await this.database
+      .select({ totalItems: count() })
+      .from(this.selectPending(user).as('pending_drivers'));
+    return toPaginated(rows, page, totalItems);
+  }
+
+  private selectPending(user: AuthUser) {
     return this.database
       .select({
         driverId: drivers.id,
@@ -59,7 +76,7 @@ export class DriverSettlementsService {
       .leftJoin(countries, eq(drivers.countryId, countries.id))
       .where(and(isCashWithDriver, this.findSettleableOwners(user)))
       .groupBy(drivers.id, driverUsers.name, countries.currency)
-      .orderBy(asc(driverUsers.name));
+      .$dynamic();
   }
 
   async findPendingOrders(

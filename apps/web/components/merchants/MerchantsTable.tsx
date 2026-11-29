@@ -7,6 +7,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { ListPagination } from "@/components/ListPagination";
 import {
   Table,
   TableBody,
@@ -15,16 +16,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getMerchants } from "@/lib/organizations-data";
+import { getMerchantsPage } from "@/lib/organizations-data";
 
 interface MerchantsTableProps {
   organizationId: number;
+  page: number;
 }
 
-export async function MerchantsTable({ organizationId }: MerchantsTableProps) {
-  const merchants = await getMerchants(organizationId);
+export async function MerchantsTable({ organizationId, page }: MerchantsTableProps) {
+  const merchants = await getMerchantsPage(organizationId, page);
 
-  if (merchants.length === 0) {
+  if (merchants.totalItems === 0) {
     return (
       <Empty className="border border-solid bg-card">
         <EmptyHeader>
@@ -39,35 +41,42 @@ export async function MerchantsTable({ organizationId }: MerchantsTableProps) {
   }
 
   return (
-    <div className="rounded-xl border bg-card">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Comercio</TableHead>
-            <TableHead>Encargado</TableHead>
-            <TableHead>Correo</TableHead>
-            <TableHead>Teléfono</TableHead>
-            <TableHead>
-              <span className="sr-only">Acciones</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {merchants.map((merchant) => (
-            <TableRow key={merchant.id}>
-              <TableCell className="font-semibold">{merchant.name}</TableCell>
-              <TableCell>{merchant.contactName}</TableCell>
-              <TableCell>{merchant.contactEmail}</TableCell>
-              <TableCell>{merchant.contactPhone}</TableCell>
-              <TableCell className="text-right">
-                <ViewDetailButton
-                  href={`/organizaciones/${organizationId}/comercios/${merchant.id}`}
-                />
-              </TableCell>
+    <div className="flex flex-col gap-4">
+      <div className="rounded-xl border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Comercio</TableHead>
+              <TableHead>Encargado</TableHead>
+              <TableHead>Correo</TableHead>
+              <TableHead>Teléfono</TableHead>
+              <TableHead>
+                <span className="sr-only">Acciones</span>
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {merchants.items.map((merchant) => (
+              <TableRow key={merchant.id}>
+                <TableCell className="font-semibold">{merchant.name}</TableCell>
+                <TableCell>{merchant.contactName}</TableCell>
+                <TableCell>{merchant.contactEmail}</TableCell>
+                <TableCell>{merchant.contactPhone}</TableCell>
+                <TableCell className="text-right">
+                  <ViewDetailButton
+                    href={`/organizaciones/${organizationId}/comercios/${merchant.id}`}
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <ListPagination
+        basePath={`/organizaciones/${organizationId}/comercios`}
+        page={merchants.page}
+        totalPages={merchants.totalPages}
+      />
     </div>
   );
 }

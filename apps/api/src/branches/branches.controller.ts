@@ -6,8 +6,12 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
+  type PaginationQuery,
+  type Paginated,
+  paginationQuerySchema,
   branchFormSchema,
   type AuthUser,
   type Branch,
@@ -23,11 +27,12 @@ export class BranchesController {
   constructor(private readonly branchesService: BranchesService) {}
 
   @Get('merchants/:merchantId/branches')
-  findByMerchant(
+  findPageByMerchant(
     @CurrentUser() user: AuthUser,
     @Param('merchantId', ParseIntPipe) merchantId: number,
-  ): Promise<BranchSummary[]> {
-    return this.branchesService.findByMerchant(user, merchantId);
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQuery,
+  ): Promise<Paginated<BranchSummary>> {
+    return this.branchesService.findPageByMerchant(user, merchantId, query.page);
   }
 
   @Post('merchants/:merchantId/branches')

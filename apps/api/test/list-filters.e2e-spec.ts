@@ -171,13 +171,13 @@ describe('List filters (integration): filtered on the server and paginated', () 
     const available = await drivers
       .get(`/drivers?availability=${DriverAvailability.Available}&ownerId=${platformOrganizationId}`)
       .expect(200);
-    expect(available.body).toHaveLength(1);
+    expect(available.body.items).toHaveLength(1);
     const unavailable = await drivers
       .get(`/drivers?availability=${DriverAvailability.Unavailable}`)
       .expect(200);
-    expect(unavailable.body).toHaveLength(0);
+    expect(unavailable.body.items).toHaveLength(0);
     const byEmail = await drivers.get('/drivers?search=nadie@vola.test').expect(200);
-    expect(byEmail.body).toHaveLength(0);
+    expect(byEmail.body.items).toHaveLength(0);
   });
 
   it('filters the users of an organization by name or email', async () => {

@@ -13,9 +13,17 @@ interface ListPaginationProps {
   totalPages: number;
   // Los filtros de la lista se mantienen al cambiar de página.
   filters?: ListFilterValues;
+  // Otro nombre cuando hay dos listas paginadas en la misma página.
+  pageParam?: string;
 }
 
-export function ListPagination({ basePath, page, totalPages, filters = {} }: ListPaginationProps) {
+export function ListPagination({
+  basePath,
+  page,
+  totalPages,
+  filters = {},
+  pageParam = "page",
+}: ListPaginationProps) {
   if (totalPages <= 1) return null;
   const hasPreviousPage = page > 1;
   const hasNextPage = page < totalPages;
@@ -30,7 +38,7 @@ export function ListPagination({ basePath, page, totalPages, filters = {} }: Lis
           {hasPreviousPage && (
             <PaginationItem>
               <PaginationPrevious
-                href={buildListHref(basePath, { ...filters, page: page - 1 })}
+                href={buildListHref(basePath, { ...filters, [pageParam]: page - 1 })}
                 text="Anterior"
                 aria-label="Ir a la página anterior"
               />
@@ -39,7 +47,7 @@ export function ListPagination({ basePath, page, totalPages, filters = {} }: Lis
           {hasNextPage && (
             <PaginationItem>
               <PaginationNext
-                href={buildListHref(basePath, { ...filters, page: page + 1 })}
+                href={buildListHref(basePath, { ...filters, [pageParam]: page + 1 })}
                 text="Siguiente"
                 aria-label="Ir a la página siguiente"
               />

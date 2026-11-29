@@ -21,9 +21,10 @@ function describePayment(invoice: InvoiceDetail): string {
 
 interface InvoiceDetailContentProps {
   invoiceId: number;
+  page: number;
 }
 
-export async function InvoiceDetailContent({ invoiceId }: InvoiceDetailContentProps) {
+export async function InvoiceDetailContent({ invoiceId, page }: InvoiceDetailContentProps) {
   const [invoice, currentUser] = await Promise.all([getInvoice(invoiceId), getCurrentUser()]);
   const formattedAmount = formatMoney(invoice.amount, invoice.currency);
   const canMarkPaid = canInvoiceMerchants(currentUser) && !invoice.paidAt;
@@ -68,7 +69,12 @@ export async function InvoiceDetailContent({ invoiceId }: InvoiceDetailContentPr
       {invoice.software ? (
         <SoftwareInvoiceBreakdownCard breakdown={invoice.software} amount={invoice.amount} currency={invoice.currency} />
       ) : (
-        <InvoiceOrdersTable orders={invoice.orders} amount={invoice.amount} currency={invoice.currency} />
+        <InvoiceOrdersTable
+          invoiceId={invoiceId}
+          page={page}
+          amount={invoice.amount}
+          currency={invoice.currency}
+        />
       )}
     </>
   );

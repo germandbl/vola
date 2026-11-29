@@ -1,5 +1,7 @@
 import "server-only";
 import {
+  type InvoiceOrder,
+  invoiceOrderSchema,
   accountRequestDetailSchema,
   accountRequestSummarySchema,
   type AccountRequestDetail,
@@ -117,16 +119,22 @@ export function getOrganizationUsersPage(
   );
 }
 
-export function getMerchants(organizationId: number): Promise<Merchant[]> {
-  return getFromApi(`/organizations/${organizationId}/merchants`, z.array(merchantSchema));
+export function getMerchantsPage(organizationId: number, page: number): Promise<Paginated<Merchant>> {
+  return getFromApi(
+    `/organizations/${organizationId}/merchants?${toQueryString({ page })}`,
+    paginatedSchema(merchantSchema),
+  );
 }
 
 export const getMerchant = cache((merchantId: number): Promise<Merchant> => {
   return getFromApi(`/merchants/${merchantId}`, merchantSchema);
 });
 
-export function getBranches(merchantId: number): Promise<BranchSummary[]> {
-  return getFromApi(`/merchants/${merchantId}/branches`, z.array(branchSummarySchema));
+export function getBranchesPage(merchantId: number, page: number): Promise<Paginated<BranchSummary>> {
+  return getFromApi(
+    `/merchants/${merchantId}/branches?${toQueryString({ page })}`,
+    paginatedSchema(branchSummarySchema),
+  );
 }
 
 export function getBranch(branchId: number): Promise<Branch> {
@@ -179,8 +187,8 @@ export function getOrderBranchOptions(): Promise<OrderBranchOption[]> {
   return getFromApi("/orders/branch-options", z.array(orderBranchOptionSchema));
 }
 
-export function getDrivers(query: DriverListQuery): Promise<DriverSummary[]> {
-  return getFromApi(`/drivers?${toQueryString(query)}`, z.array(driverSummarySchema));
+export function getDriversPage(query: DriverListQuery): Promise<Paginated<DriverSummary>> {
+  return getFromApi(`/drivers?${toQueryString(query)}`, paginatedSchema(driverSummarySchema));
 }
 
 export function getDriver(driverId: number): Promise<DriverSummary> {
@@ -195,12 +203,18 @@ export function getDriverOwnerOptions(): Promise<DriverOwner[]> {
   return getFromApi("/drivers/owner-options", z.array(driverOwnerSchema));
 }
 
-export function getPendingDriverCash(): Promise<PendingDriverCash[]> {
-  return getFromApi("/settlements/drivers", z.array(pendingDriverCashSchema));
+export function getPendingDriverCashPage(page: number): Promise<Paginated<PendingDriverCash>> {
+  return getFromApi(
+    `/settlements/drivers?${toQueryString({ page })}`,
+    paginatedSchema(pendingDriverCashSchema),
+  );
 }
 
-export function getPendingMerchantCash(): Promise<PendingMerchantCash[]> {
-  return getFromApi("/settlements/merchants", z.array(pendingMerchantCashSchema));
+export function getPendingMerchantCashPage(page: number): Promise<Paginated<PendingMerchantCash>> {
+  return getFromApi(
+    `/settlements/merchants?${toQueryString({ page })}`,
+    paginatedSchema(pendingMerchantCashSchema),
+  );
 }
 
 export function getCashWithPlatform(): Promise<CashWithPlatform> {
@@ -216,12 +230,15 @@ export function getSettlementHistory(
   );
 }
 
-export function getPendingInvoices(): Promise<PendingInvoice[]> {
-  return getFromApi("/invoices/pending", z.array(pendingInvoiceSchema));
+export function getPendingInvoicesPage(page: number): Promise<Paginated<PendingInvoice>> {
+  return getFromApi(`/invoices/pending?${toQueryString({ page })}`, paginatedSchema(pendingInvoiceSchema));
 }
 
-export function getPendingSoftwareInvoices(): Promise<PendingSoftwareInvoice[]> {
-  return getFromApi("/invoices/software/pending", z.array(pendingSoftwareInvoiceSchema));
+export function getPendingSoftwareInvoicesPage(page: number): Promise<Paginated<PendingSoftwareInvoice>> {
+  return getFromApi(
+    `/invoices/software/pending?${toQueryString({ page })}`,
+    paginatedSchema(pendingSoftwareInvoiceSchema),
+  );
 }
 
 export function getInvoicesPage(query: InvoiceListQuery): Promise<Paginated<InvoiceSummary>> {
@@ -230,6 +247,13 @@ export function getInvoicesPage(query: InvoiceListQuery): Promise<Paginated<Invo
 
 export function getInvoice(invoiceId: number): Promise<InvoiceDetail> {
   return getFromApi(`/invoices/${invoiceId}`, invoiceDetailSchema);
+}
+
+export function getInvoiceOrdersPage(invoiceId: number, page: number): Promise<Paginated<InvoiceOrder>> {
+  return getFromApi(
+    `/invoices/${invoiceId}/orders?${toQueryString({ page })}`,
+    paginatedSchema(invoiceOrderSchema),
+  );
 }
 
 export function getSoftwareContract(organizationId: number): Promise<SoftwareContractSetting> {

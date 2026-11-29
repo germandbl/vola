@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { enumFilterSchema, idFilterSchema, searchFilterSchema } from "./list-filters.js";
+import { paginationQuerySchema } from "./pagination.js";
 import { orderStatusSchema } from "./orders.js";
 import { userFormSchema } from "./users.js";
 
@@ -81,7 +82,7 @@ export const DRIVER_AVAILABILITY_LABEL: Record<DriverAvailability, string> = {
   [DriverAvailability.Unavailable]: "No disponibles",
 };
 
-export const driverListQuerySchema = z.object({
+export const driverListQuerySchema = paginationQuerySchema.extend({
   // Nombre, email o teléfono.
   search: searchFilterSchema,
   ownerId: idFilterSchema,

@@ -7,6 +7,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { ListPagination } from "@/components/ListPagination";
 import {
   Table,
   TableBody,
@@ -15,17 +16,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getBranches } from "@/lib/organizations-data";
+import { getBranchesPage } from "@/lib/organizations-data";
 
 interface BranchesTableProps {
   merchantPath: string;
   merchantId: number;
+  page: number;
 }
 
-export async function BranchesTable({ merchantPath, merchantId }: BranchesTableProps) {
-  const branches = await getBranches(merchantId);
+export async function BranchesTable({ merchantPath, merchantId, page }: BranchesTableProps) {
+  const branches = await getBranchesPage(merchantId, page);
 
-  if (branches.length === 0) {
+  if (branches.totalItems === 0) {
     return (
       <Empty className="border border-solid bg-card">
         <EmptyHeader>
@@ -40,29 +42,36 @@ export async function BranchesTable({ merchantPath, merchantId }: BranchesTableP
   }
 
   return (
-    <div className="rounded-xl border bg-card">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Sucursal</TableHead>
-            <TableHead>Dirección</TableHead>
-            <TableHead>
-              <span className="sr-only">Acciones</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {branches.map((branch) => (
-            <TableRow key={branch.id}>
-              <TableCell className="font-semibold">{branch.name}</TableCell>
-              <TableCell className="whitespace-normal">{branch.address}</TableCell>
-              <TableCell className="text-right">
-                <ViewDetailButton href={`${merchantPath}/sucursales/${branch.id}`} />
-              </TableCell>
+    <div className="flex flex-col gap-4">
+      <div className="rounded-xl border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Sucursal</TableHead>
+              <TableHead>Dirección</TableHead>
+              <TableHead>
+                <span className="sr-only">Acciones</span>
+              </TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {branches.items.map((branch) => (
+              <TableRow key={branch.id}>
+                <TableCell className="font-semibold">{branch.name}</TableCell>
+                <TableCell className="whitespace-normal">{branch.address}</TableCell>
+                <TableCell className="text-right">
+                  <ViewDetailButton href={`${merchantPath}/sucursales/${branch.id}`} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <ListPagination
+        basePath={`${merchantPath}/sucursales`}
+        page={branches.page}
+        totalPages={branches.totalPages}
+      />
     </div>
   );
 }

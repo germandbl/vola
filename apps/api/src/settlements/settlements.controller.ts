@@ -9,6 +9,8 @@ import {
   Query,
 } from '@nestjs/common';
 import {
+  type PaginationQuery,
+  paginationQuerySchema,
   settlementHistoryQuerySchema,
   type AuthUser,
   type CashSettlement,
@@ -37,8 +39,9 @@ export class SettlementsController {
   @Get('drivers')
   findPendingDrivers(
     @CurrentUser() user: AuthUser,
-  ): Promise<PendingDriverCash[]> {
-    return this.driverSettlementsService.findPending(user);
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQuery,
+  ): Promise<Paginated<PendingDriverCash>> {
+    return this.driverSettlementsService.findPendingPage(user, query.page);
   }
 
   @Get('drivers/:driverId/orders')
@@ -61,8 +64,9 @@ export class SettlementsController {
   @Get('merchants')
   findPendingMerchants(
     @CurrentUser() user: AuthUser,
-  ): Promise<PendingMerchantCash[]> {
-    return this.merchantSettlementsService.findPending(user);
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQuery,
+  ): Promise<Paginated<PendingMerchantCash>> {
+    return this.merchantSettlementsService.findPendingPage(user, query.page);
   }
 
   @Get('merchants/:organizationId/orders')

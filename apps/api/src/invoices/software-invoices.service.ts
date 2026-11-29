@@ -1,5 +1,6 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
+  type Paginated,
   InvoiceType,
   OrderStatus,
   calculateMonthFraction,
@@ -13,6 +14,7 @@ import {
   type SoftwareInvoiceForm,
 } from '@vola/shared';
 import { and, count, eq } from 'drizzle-orm';
+import { paginateItems } from '../common/pagination.js';
 import { createFieldValidationException } from '../common/field-validation.js';
 import { addDays } from '../common/region-calendar.js';
 import { countries } from '../countries/countries.schema.js';
@@ -84,7 +86,15 @@ function assertRangeWithinContract(
 export class SoftwareInvoicesService {
   constructor(@Inject(DATABASE) private readonly database: Database) {}
 
-  async findPending(user: AuthUser): Promise<PendingSoftwareInvoice[]> {
+  // Lo pendiente depende del contrato y de la última factura de cada cliente, así que se calcula y después se pagina.
+  async findPendingPage(
+    user: AuthUser,
+    page: number,
+  ): Promise<Paginated<PendingSoftwareInvoice>> {
+    return paginateItems(await this.findPending(user), page);
+  }
+
+  private async findPending(user: AuthUser): Promise<PendingSoftwareInvoice[]> {
     assertCanInvoiceMerchants(user);
     const contracts = await this.selectContracts(this.database);
     const lastInvoicedDates = await findLastInvoicedDates(

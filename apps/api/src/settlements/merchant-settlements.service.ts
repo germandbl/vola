@@ -6,6 +6,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  type Paginated,
+  PAGE_SIZE,
   OrganizationType,
   SettlementType,
   canSettleOwnCash,
@@ -16,7 +18,8 @@ import {
   type PendingMerchantCash,
   type SettlementOrder,
 } from '@vola/shared';
-import { and, asc, eq, inArray, isNotNull, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNotNull, type SQL } from 'drizzle-orm';
+import { getPageOffset, toPaginated } from '../common/pagination.js';
 import { countries } from '../countries/countries.schema.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { drivers } from '../drivers/drivers.schema.js';
@@ -45,8 +48,22 @@ function assertCanSettlePlatformCash(user: AuthUser): void {
 export class MerchantSettlementsService {
   constructor(@Inject(DATABASE) private readonly database: Database) {}
 
-  async findPending(user: AuthUser): Promise<PendingMerchantCash[]> {
+  async findPendingPage(
+    user: AuthUser,
+    page: number,
+  ): Promise<Paginated<PendingMerchantCash>> {
     assertCanSettlePlatformCash(user);
+    const rows = await this.selectPending()
+      .orderBy(asc(organizations.name), asc(organizations.id))
+      .limit(PAGE_SIZE)
+      .offset(getPageOffset(page));
+    const [{ totalItems }] = await this.database
+      .select({ totalItems: count() })
+      .from(this.selectPending().as('pending_merchants'));
+    return toPaginated(rows, page, totalItems);
+  }
+
+  private selectPending() {
     return this.database
       .select({
         organizationId: organizations.id,
@@ -64,7 +81,7 @@ export class MerchantSettlementsService {
       .leftJoin(countries, eq(organizations.countryId, countries.id))
       .where(isCashAtPlatform)
       .groupBy(organizations.id, organizations.name, countries.currency)
-      .orderBy(asc(organizations.name));
+      .$dynamic();
   }
 
   async findPendingOrders(

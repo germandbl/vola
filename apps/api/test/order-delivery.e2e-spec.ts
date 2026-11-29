@@ -79,14 +79,14 @@ describe('Order delivery (e2e): from creating the order to settling the cash', (
     expect(tracking.body.status).toBe(OrderStatus.Delivered);
 
     const pendingCash = await superadmin.get('/settlements/drivers').expect(200);
-    expect(pendingCash.body).toEqual([
+    expect(pendingCash.body.items).toEqual([
       expect.objectContaining({ driverId: driver.driverId, orderCount: 1, amount: ORDER_TOTAL }),
     ]);
 
     await superadmin.post(`/settlements/drivers/${driver.driverId}`).expect(204);
     await superadmin.post(`/settlements/drivers/${driver.driverId}`).expect(409);
     const afterSettlement = await superadmin.get('/settlements/drivers').expect(200);
-    expect(afterSettlement.body).toEqual([]);
+    expect(afterSettlement.body.items).toEqual([]);
   });
 
   it('does not let the driver skip a step of the route', async () => {

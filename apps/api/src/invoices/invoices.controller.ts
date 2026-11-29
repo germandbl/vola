@@ -10,6 +10,8 @@ import {
   Query,
 } from '@nestjs/common';
 import {
+  type PaginationQuery,
+  paginationQuerySchema,
   invoiceRangeSchema,
   invoiceListQuerySchema,
   softwareInvoiceFormSchema,
@@ -48,8 +50,11 @@ export class InvoicesController {
   }
 
   @Get('pending')
-  findPending(@CurrentUser() user: AuthUser): Promise<PendingInvoice[]> {
-    return this.pendingInvoicesService.findPending(user);
+  findPending(
+    @CurrentUser() user: AuthUser,
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQuery,
+  ): Promise<Paginated<PendingInvoice>> {
+    return this.pendingInvoicesService.findPendingPage(user, query.page);
   }
 
   @Get('pending/:organizationId/orders')
@@ -78,8 +83,9 @@ export class InvoicesController {
   @Get('software/pending')
   findPendingSoftware(
     @CurrentUser() user: AuthUser,
-  ): Promise<PendingSoftwareInvoice[]> {
-    return this.softwareInvoicesService.findPending(user);
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQuery,
+  ): Promise<Paginated<PendingSoftwareInvoice>> {
+    return this.softwareInvoicesService.findPendingPage(user, query.page);
   }
 
   @Get('software/pending/:organizationId/preview')
@@ -100,6 +106,15 @@ export class InvoicesController {
     form: SoftwareInvoiceForm,
   ): Promise<void> {
     return this.softwareInvoicesService.create(user, organizationId, form);
+  }
+
+  @Get(':invoiceId/orders')
+  findOrdersPage(
+    @CurrentUser() user: AuthUser,
+    @Param('invoiceId', ParseIntPipe) invoiceId: number,
+    @Query(new ZodValidationPipe(paginationQuerySchema)) query: PaginationQuery,
+  ): Promise<Paginated<InvoiceOrder>> {
+    return this.invoicesService.findOrdersPage(user, invoiceId, query.page);
   }
 
   @Get(':invoiceId')

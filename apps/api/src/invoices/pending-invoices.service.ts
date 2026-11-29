@@ -6,6 +6,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  type Paginated,
+  PAGE_SIZE,
   InvoiceType,
   OrganizationType,
   canInvoiceMerchants,
@@ -14,7 +16,8 @@ import {
   type InvoiceRange,
   type PendingInvoice,
 } from '@vola/shared';
-import { and, asc, eq, inArray, lt, min } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, lt, min } from 'drizzle-orm';
+import { getPageOffset, toPaginated } from '../common/pagination.js';
 import { findRegionDayRange } from '../common/region-calendar.js';
 import { countries } from '../countries/countries.schema.js';
 import { DATABASE, type Database } from '../database/database.module.js';
@@ -51,11 +54,31 @@ export class PendingInvoicesService {
   constructor(@Inject(DATABASE) private readonly database: Database) {}
 
   // Solo cuentan los días que ya terminaron: hoy todavía se pueden entregar más órdenes.
-  async findPending(user: AuthUser): Promise<PendingInvoice[]> {
+  async findPendingPage(
+    user: AuthUser,
+    page: number,
+  ): Promise<Paginated<PendingInvoice>> {
     assertCanInvoiceMerchants(user);
     const lastBillableDate = findLastBillableDate();
+    const rows = await this.selectPending(lastBillableDate)
+      .orderBy(asc(organizations.name), asc(organizations.id))
+      .limit(PAGE_SIZE)
+      .offset(getPageOffset(page));
+    const [{ totalItems }] = await this.database
+      .select({ totalItems: count() })
+      .from(this.selectPending(lastBillableDate).as('pending_invoices'));
+    const items = rows.map((row) => ({
+      ...row,
+      // Cada fila tiene al menos una orden, así que siempre hay una primera fecha.
+      firstDeliveryDate: row.firstDeliveryDate ?? lastBillableDate,
+      lastBillableDate,
+    }));
+    return toPaginated(items, page, totalItems);
+  }
+
+  private selectPending(lastBillableDate: string) {
     const { end } = findRegionDayRange(lastBillableDate, lastBillableDate);
-    const rows = await this.database
+    return this.database
       .select({
         organizationId: organizations.id,
         organizationName: organizations.name,
@@ -72,13 +95,7 @@ export class PendingInvoicesService {
       .leftJoin(countries, eq(organizations.countryId, countries.id))
       .where(and(isPendingInvoice, lt(orders.statusChangedAt, end)))
       .groupBy(organizations.id, organizations.name, countries.currency)
-      .orderBy(asc(organizations.name));
-    return rows.map((row) => ({
-      ...row,
-      // Cada fila tiene al menos una orden, así que siempre hay una primera fecha.
-      firstDeliveryDate: row.firstDeliveryDate ?? lastBillableDate,
-      lastBillableDate,
-    }));
+      .$dynamic();
   }
 
   async findPendingOrders(

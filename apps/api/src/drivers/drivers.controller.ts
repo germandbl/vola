@@ -26,6 +26,7 @@ import {
   type DriverOwner,
   type DriverProfile,
   type DriverSummary,
+  type Paginated,
 } from '@vola/shared';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
@@ -36,11 +37,11 @@ export class DriversController {
   constructor(private readonly driversService: DriversService) {}
 
   @Get()
-  findVisible(
+  findPage(
     @CurrentUser() user: AuthUser,
     @Query(new ZodValidationPipe(driverListQuerySchema)) query: DriverListQuery,
-  ): Promise<DriverSummary[]> {
-    return this.driversService.findVisible(user, query);
+  ): Promise<Paginated<DriverSummary>> {
+    return this.driversService.findPage(user, query);
   }
 
   // Antes de ':driverId': Nest prueba las rutas en orden y 'me' no es un número.

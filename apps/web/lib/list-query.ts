@@ -6,12 +6,15 @@ type SearchParams = Record<string, string | string[] | undefined>;
 
 const FIRST_PAGE = 1;
 
-// La primera página no lleva ?page=1: así una lista recién filtrada siempre arranca desde el principio.
+// Los parámetros de página: "page", o "softwarePage" cuando una vista tiene dos listas.
+const PAGE_PARAM_PATTERN = /^(page|[a-z]+Page)$/;
+
+// La primera página no va en la URL: así una lista recién filtrada siempre arranca desde el principio.
 export function toQueryString(values: ListFilterValues): string {
   const params = new URLSearchParams();
   for (const [name, value] of Object.entries(values)) {
     if (value === undefined || value === "") continue;
-    if (name === "page" && value === FIRST_PAGE) continue;
+    if (PAGE_PARAM_PATTERN.test(name) && value === FIRST_PAGE) continue;
     params.set(name, String(value));
   }
   return params.toString();
