@@ -69,7 +69,8 @@ export function OperationMap({ operation, layers, defaultCenter, showDriverOwner
         <LayerToggles layers={layers} counts={counts} visibleLayers={visibleLayers} onToggle={toggleLayer} />
         <LiveRefreshToolbar description="El mapa se actualiza solo cada 10 segundos." />
       </div>
-      <div className="h-[calc(100dvh-18rem)] min-h-96 overflow-hidden rounded-xl border">
+      {/* 14rem: el encabezado de la página, la fila de capas y el margen de abajo. */}
+      <div className="h-[calc(100dvh-14rem)] min-h-96 overflow-hidden rounded-xl border">
         <APIProvider apiKey={apiKey}>
           <Map
             {...findInitialView(operation, defaultCenter)}

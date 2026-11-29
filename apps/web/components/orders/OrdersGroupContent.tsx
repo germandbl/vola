@@ -26,14 +26,20 @@ export async function OrdersGroupContent({ group, searchParams }: OrdersGroupCon
     ? { search: query.search, from: query.from, to: query.to }
     : { search: query.search };
 
+  // Solo las activas se actualizan solas: son las que todavía cambian de estado, preparación o motorista.
+  const isLive = group === OrderGroup.Active;
+
   const content = (
-    <>
+    <div className="flex flex-col gap-4">
       <ListFilters
         key={toQueryString(filters)}
         basePath={ORDER_GROUP_PATH[group]}
         filters={filters}
         search={{ label: "Buscar", placeholder: "Número, cliente, teléfono o comercio" }}
         hasDateRange={hasDateRange}
+        actions={
+          isLive && <LiveRefreshToolbar description="Las órdenes activas se actualizan solas cada 10 segundos." />
+        }
       />
       <OrdersTable
         query={{ ...query, ...filters }}
@@ -42,16 +48,8 @@ export async function OrdersGroupContent({ group, searchParams }: OrdersGroupCon
         currentUser={currentUser}
       />
       <OrderDetailSheet currentUser={currentUser} />
-    </>
+    </div>
   );
-  // Solo las activas se actualizan solas: son las que todavía cambian de estado, preparación o motorista.
-  if (group !== OrderGroup.Active) return <div className="flex flex-col gap-4">{content}</div>;
-  return (
-    <LiveRefreshProvider>
-      <div className="flex gap-3 justify-between">
-        <LiveRefreshToolbar description="Las órdenes activas se actualizan solas cada 10 segundos." />
-        {content}
-      </div>
-    </LiveRefreshProvider>
-  );
+  if (!isLive) return content;
+  return <LiveRefreshProvider>{content}</LiveRefreshProvider>;
 }

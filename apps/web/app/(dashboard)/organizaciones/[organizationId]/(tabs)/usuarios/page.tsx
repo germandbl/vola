@@ -28,22 +28,21 @@ async function OrganizationUsers({ params, searchParams }: OrganizationUsersPage
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-2xl font-bold">Usuarios</h2>
-        {canManage && (
-          <Button asChild>
-            <Link href={`/organizaciones/${organizationId}/usuarios/nuevo`}>
-              <Plus data-icon="inline-start" />
-              Crear usuario
-            </Link>
-          </Button>
-        )}
-      </div>
       <ListFilters
         key={toQueryString(filters)}
         basePath={`/organizaciones/${organizationId}/usuarios`}
         filters={filters}
         search={{ label: "Buscar", placeholder: "Nombre o email" }}
+        actions={
+          canManage && (
+            <Button asChild>
+              <Link href={`/organizaciones/${organizationId}/usuarios/nuevo`}>
+                <Plus data-icon="inline-start" />
+                Crear usuario
+              </Link>
+            </Button>
+          )
+        }
       />
       <OrganizationUsersTable
         organizationId={organizationId}

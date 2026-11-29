@@ -2,6 +2,7 @@
 
 import { Search, X } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -16,9 +17,18 @@ interface ListFiltersProps {
   search?: { label: string; placeholder: string };
   selects?: SelectFilterConfig[];
   hasDateRange?: boolean;
+  // Lo que va a la derecha de los filtros, en la misma fila; por ejemplo, actualizar la lista.
+  actions?: ReactNode;
 }
 
-export function ListFilters({ basePath, filters, search, selects = [], hasDateRange = false }: ListFiltersProps) {
+export function ListFilters({
+  basePath,
+  filters,
+  search,
+  selects = [],
+  hasDateRange = false,
+  actions,
+}: ListFiltersProps) {
   const listFilters = useListFilters(basePath, filters);
 
   return (
@@ -74,7 +84,8 @@ export function ListFilters({ basePath, filters, search, selects = [], hasDateRa
           </Field>
         </>
       )}
-      <div className="flex items-center gap-2">
+      {/* Mismo alto que los campos para quedar centrados con ellos; crece para dejar las acciones a la derecha. */}
+      <div className="flex h-11 grow items-center gap-2">
         <Button type="submit" variant="outline" disabled={listFilters.isPending}>
           {listFilters.isPending && <Spinner data-icon="inline-start" />}
           Buscar
@@ -87,6 +98,7 @@ export function ListFilters({ basePath, filters, search, selects = [], hasDateRa
             </Link>
           </Button>
         )}
+        {actions && <div className="ml-auto flex items-center">{actions}</div>}
       </div>
     </form>
   );

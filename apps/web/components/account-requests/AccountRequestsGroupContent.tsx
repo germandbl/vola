@@ -34,7 +34,7 @@ export async function AccountRequestsGroupContent({ status, basePath, searchPara
         basePath={basePath}
         filters={filters}
         search={{ label: "Buscar", placeholder: "Nombre, email, negocio o código" }}
-        selects={[{ name: "type", label: "Tipo", allLabel: "Motoristas y comercios", options: TYPE_OPTIONS }]}
+        selects={[{ name: "type", label: "Tipo", allLabel: "Todos", options: TYPE_OPTIONS }]}
       />
       <AccountRequestsTable query={query} basePath={basePath} />
     </div>
