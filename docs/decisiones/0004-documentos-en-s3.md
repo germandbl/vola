@@ -8,11 +8,11 @@ Los documentos de identidad y las licencias de los motoristas se guardaban en Po
 
 ## Decisión
 
-- Los archivos van en el bucket privado `vola-project` de S3 (us-east-2), bajo `account-requests/<código de la solicitud>/`. El bucket bloquea todo acceso público.
+- Los archivos van en un bucket privado de S3 (us-east-2), bajo `account-requests/<código de la solicitud>/`: `vola-project` en producción y `vola-project-dev` en desarrollo, igual que hay una base para cada uno. Así las pruebas a mano no mezclan archivos con los documentos reales ni pueden borrarlos. Los dos buckets bloquean todo acceso público.
 - En `account_request_documents` queda la ruta del archivo en el bucket (`storage_key`), con su nombre, tipo y tamaño. No se guarda una URL: con el bucket privado, una URL fija no sirve, y una pública no se podría revocar.
 - Para abrir un documento, la API revisa que quien lo pide sea superadmin y devuelve una URL firmada que vence a los 5 minutos. La web redirige al navegador a esa URL.
 - La API sube los archivos antes de guardar la solicitud. Si falla una subida o el guardado en la base, borra lo que ya había subido.
-- La API usa un usuario IAM que solo puede subir, leer y borrar dentro de `account-requests/`. Sus credenciales están en las variables de Railway y nunca en el repositorio.
+- La API usa un solo usuario IAM para los dos buckets, que solo puede subir, leer y borrar dentro de `account-requests/`. El bucket lo elige `S3_BUCKET`. Las credenciales están en las variables de Railway y en el `.env` local, nunca en el repositorio.
 
 ## Alternativas
 
@@ -23,7 +23,7 @@ Los documentos de identidad y las licencias de los motoristas se guardaban en Po
 ## Consecuencias
 
 - La base guarda solo texto; los archivos no entran en sus respaldos.
-- Hay un servicio más con credenciales que cuidar.
+- Hay un servicio más con credenciales que cuidar. Como el usuario IAM es el mismo, las credenciales del `.env` local también abren el bucket de producción: si se filtran, hay que rotarlas en AWS, en Railway y en el `.env`.
 - El límite de 2 MB por archivo sigue, porque los archivos todavía pasan por Vercel.
 - Al borrar una solicitud se borra la fila del documento, pero no el archivo del bucket. Hoy no hay forma de borrar solicitudes, así que no pasa.
 - Las pruebas usan un bucket en memoria; la subida real se prueba a mano.
