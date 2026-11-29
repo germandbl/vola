@@ -9,7 +9,7 @@ import { ListFilters } from "@/components/filters/ListFilters";
 import { OrganizationsTable } from "@/components/organizations/OrganizationsTable";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/current-user";
-import { readListQuery, toQueryString } from "@/lib/list-query";
+import { readListQuery } from "@/lib/list-query";
 import { getCountries } from "@/lib/organizations-data";
 
 export const metadata: Metadata = { title: "Organizaciones · Volá!" };
@@ -26,7 +26,6 @@ async function OrganizationsList({
   return (
     <div className="flex flex-col gap-4">
       <ListFilters
-        key={toQueryString(filters)}
         basePath="/organizaciones"
         filters={filters}
         search={{ label: "Buscar", placeholder: "Nombre de la organización" }}

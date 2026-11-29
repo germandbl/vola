@@ -1,7 +1,7 @@
 import { OrderGroup, canViewAllOrders, canViewOrders, orderListQuerySchema } from "@vola/shared";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/current-user";
-import { readListQuery, toQueryString } from "@/lib/list-query";
+import { readListQuery } from "@/lib/list-query";
 import { ORDER_GROUP_PATH } from "@/lib/order-groups";
 import { LiveRefreshProvider } from "@/components/LiveRefreshProvider";
 import { LiveRefreshToolbar } from "@/components/LiveRefreshToolbar";
@@ -32,7 +32,6 @@ export async function OrdersGroupContent({ group, searchParams }: OrdersGroupCon
   const content = (
     <div className="flex flex-col gap-4">
       <ListFilters
-        key={toQueryString(filters)}
         basePath={ORDER_GROUP_PATH[group]}
         filters={filters}
         search={{ label: "Buscar", placeholder: "Número, cliente, teléfono o comercio" }}

@@ -9,7 +9,7 @@ import { OrganizationUsersTable } from "@/components/organizations/OrganizationU
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/current-user";
 import { getOrganization } from "@/lib/organizations-data";
-import { readListQuery, toQueryString } from "@/lib/list-query";
+import { readListQuery } from "@/lib/list-query";
 import { readIdParam } from "@/lib/route-params";
 
 export const metadata: Metadata = { title: "Usuarios y permisos · Volá!" };
@@ -29,7 +29,6 @@ async function OrganizationUsers({ params, searchParams }: OrganizationUsersPage
   return (
     <section className="flex flex-col gap-4">
       <ListFilters
-        key={toQueryString(filters)}
         basePath={`/organizaciones/${organizationId}/usuarios`}
         filters={filters}
         search={{ label: "Buscar", placeholder: "Nombre o email" }}

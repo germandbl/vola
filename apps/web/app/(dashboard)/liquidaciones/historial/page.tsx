@@ -10,7 +10,7 @@ import { TableSkeleton } from "@/components/TableSkeleton";
 import { ListFilters } from "@/components/filters/ListFilters";
 import { SettlementHistoryTable } from "@/components/settlements/SettlementHistoryTable";
 import { getCurrentUser } from "@/lib/current-user";
-import { readListQuery, toQueryString } from "@/lib/list-query";
+import { readListQuery } from "@/lib/list-query";
 
 export const metadata: Metadata = { title: "Historial de liquidaciones · Volá!" };
 
@@ -30,7 +30,6 @@ async function SettlementHistoryContent({ searchParams }: Pick<SettlementHistory
   return (
     <div className="flex flex-col gap-4">
       <ListFilters
-        key={toQueryString(filters)}
         basePath="/liquidaciones/historial"
         filters={filters}
         search={{ label: "Buscar", placeholder: "Motorista o cliente" }}

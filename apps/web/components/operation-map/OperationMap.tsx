@@ -65,9 +65,11 @@ export function OperationMap({ operation, layers, defaultCenter, showDriverOwner
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-2">
         <LayerToggles layers={layers} counts={counts} visibleLayers={visibleLayers} onToggle={toggleLayer} />
-        <LiveRefreshToolbar description="El mapa se actualiza solo cada 10 segundos." />
+        <div className="ml-auto">
+          <LiveRefreshToolbar description="El mapa se actualiza solo cada 10 segundos." />
+        </div>
       </div>
       {/* 14rem: el encabezado de la página, la fila de capas y el margen de abajo. */}
       <div className="h-[calc(100dvh-14rem)] min-h-96 overflow-hidden rounded-xl border">

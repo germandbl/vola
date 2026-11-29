@@ -17,7 +17,7 @@ import type { SelectFilterConfig } from "@/components/filters/SelectFilter";
 import { DriversTable } from "@/components/drivers/DriversTable";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/current-user";
-import { readListQuery, toQueryString } from "@/lib/list-query";
+import { readListQuery } from "@/lib/list-query";
 import { getDriverOwnerOptions } from "@/lib/organizations-data";
 
 export const metadata: Metadata = { title: "Motoristas · Volá!" };
@@ -76,7 +76,6 @@ async function DriversContent({ searchParams }: Pick<DriversPageProps, "searchPa
         }
       />
       <ListFilters
-        key={toQueryString(filters)}
         basePath="/motoristas"
         filters={filters}
         search={{ label: "Buscar", placeholder: "Nombre, email o teléfono" }}

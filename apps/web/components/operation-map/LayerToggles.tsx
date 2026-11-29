@@ -54,7 +54,8 @@ interface LayerTogglesProps {
 
 export function LayerToggles({ layers, counts, visibleLayers, onToggle }: LayerTogglesProps) {
   return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label="Capas del mapa">
+    // contents: los botones se acomodan en la fila de quien lo usa, junto a lo que vaya a su lado.
+    <div className="contents" role="group" aria-label="Capas del mapa">
       {layers.map((layer) => (
         <LayerToggle
           key={layer}
