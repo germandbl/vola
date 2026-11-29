@@ -28,7 +28,7 @@ export function LiveRefreshToolbar({ description }: LiveRefreshToolbarProps) {
           style={{ animationDuration: `${LIVE_REFRESH_INTERVAL_MS}ms` }}
         />
       </div>
-      <Button variant="ghost" size="sm" onClick={liveRefresh.refreshNow} disabled={liveRefresh.isRefreshing}>
+      <Button type="button" variant="ghost" size="sm" onClick={liveRefresh.refreshNow} disabled={liveRefresh.isRefreshing}>
         <RefreshCw data-icon="inline-start" className={cn(liveRefresh.isRefreshing && "animate-spin")} />
         Actualizar
         <span className="sr-only">. {description}</span>
