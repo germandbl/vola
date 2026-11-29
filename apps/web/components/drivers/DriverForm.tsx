@@ -127,6 +127,7 @@ export function DriverForm({
             merchants={form.servableMerchants}
             selectedMerchantIds={form.selectedMerchantIds}
             error={fieldErrors.merchantIds}
+            emptyMessage={form.merchantsEmptyMessage}
             onToggle={form.toggleMerchants}
           />
         ) : (

@@ -29,6 +29,7 @@ export const driverMerchantSchema = z.object({
   name: z.string(),
   organizationId: z.number(),
   organizationName: z.string(),
+  countryId: z.number().nullable(),
 });
 
 export type DriverMerchant = z.infer<typeof driverMerchantSchema>;
@@ -59,6 +60,7 @@ export const driverSummarySchema = z.object({
   email: z.string(),
   phoneNumber: z.string(),
   owner: driverOwnerSchema,
+  countryId: z.number(),
   merchants: z.array(driverMerchantSchema),
   isAvailable: z.boolean(),
   createdAt: z.string(),
@@ -66,13 +68,20 @@ export const driverSummarySchema = z.object({
 
 export type DriverSummary = z.infer<typeof driverSummarySchema>;
 
-// Un motorista de un cliente solo atiende comercios de ese cliente; uno de la plataforma, los de cualquier cliente.
+export interface MerchantServingDriver {
+  owner: DriverOwner;
+  // Puede faltar mientras se crea un motorista de Volá! y todavía no se eligió su país.
+  countryId: number | undefined;
+}
+
+// Un motorista de un cliente solo atiende comercios de ese cliente; uno de Volá!, los de cualquier cliente de su país.
 export function canDriverServeMerchant(
-  owner: DriverOwner,
+  driver: MerchantServingDriver,
   merchant: DriverMerchant,
 ): boolean {
-  if (owner.isPlatform) return true;
-  return merchant.organizationId === owner.id;
+  if (!driver.owner.isPlatform) return merchant.organizationId === driver.owner.id;
+  if (driver.countryId === undefined) return false;
+  return merchant.countryId === driver.countryId;
 }
 
 export const driverAvailabilityFormSchema = z.object({

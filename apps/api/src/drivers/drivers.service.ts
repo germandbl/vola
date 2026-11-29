@@ -21,6 +21,7 @@ import {
   type DriverLocationForm,
   type DriverMerchantsForm,
   type DriverOwner,
+  type MerchantServingDriver,
   type DriverProfile,
   type DriverSummary,
 } from '@vola/shared';
@@ -43,6 +44,7 @@ const driverColumns = {
   ownerId: organizations.id,
   ownerName: organizations.name,
   ownerType: organizations.type,
+  countryId: drivers.countryId,
   isAvailable: drivers.isAvailable,
   createdAt: drivers.createdAt,
 };
@@ -55,6 +57,7 @@ const merchantOptionColumns = {
   name: merchants.name,
   organizationId: organizations.id,
   organizationName: organizations.name,
+  countryId: organizations.countryId,
 };
 
 interface DriverRow {
@@ -65,6 +68,7 @@ interface DriverRow {
   ownerId: number;
   ownerName: string;
   ownerType: OrganizationType;
+  countryId: number;
   isAvailable: boolean;
   createdAt: Date;
 }
@@ -217,7 +221,7 @@ export class DriversService {
       form.countryId,
     );
     const merchantIds = await this.findServableMerchantIds(
-      owner,
+      { owner, countryId },
       form.merchantIds,
     );
     const passwordHash = await hashPassword(form.password);
@@ -257,7 +261,7 @@ export class DriversService {
   ): Promise<DriverSummary> {
     const driver = await this.findById(user, driverId);
     const merchantIds = await this.findServableMerchantIds(
-      driver.owner,
+      driver,
       form.merchantIds,
     );
 
@@ -332,7 +336,7 @@ export class DriversService {
   }
 
   private async findServableMerchantIds(
-    owner: DriverOwner,
+    driver: MerchantServingDriver,
     requestedMerchantIds: number[],
   ): Promise<number[]> {
     const merchantIds = [...new Set(requestedMerchantIds)];
@@ -342,12 +346,14 @@ export class DriversService {
     const isEveryMerchantServable =
       requestedMerchants.length === merchantIds.length &&
       requestedMerchants.every((merchant) =>
-        canDriverServeMerchant(owner, merchant),
+        canDriverServeMerchant(driver, merchant),
       );
     if (!isEveryMerchantServable) {
       throw createFieldValidationException(
         'merchantIds',
-        'Un motorista de un cliente solo atiende comercios de ese cliente.',
+        driver.owner.isPlatform
+          ? 'Un motorista de Volá! solo atiende comercios de su país.'
+          : 'Un motorista de un cliente solo atiende comercios de ese cliente.',
       );
     }
     return merchantIds;
@@ -380,6 +386,7 @@ export class DriversService {
       email: row.email,
       phoneNumber: row.phoneNumber,
       owner: toOwner(row.ownerId, row.ownerName, row.ownerType),
+      countryId: row.countryId,
       isAvailable: row.isAvailable,
       merchants: assignments
         .filter((assignment) => assignment.driverId === row.id)

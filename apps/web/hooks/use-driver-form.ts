@@ -21,6 +21,11 @@ function findDefaultMerchantIds(owner: DriverOwner, merchants: DriverMerchant[])
     .map((merchant) => merchant.id);
 }
 
+function findMerchantsEmptyMessage(owner: DriverOwner, countryId: number | undefined): string {
+  if (owner.isPlatform && countryId === undefined) return "Elegí el país para ver sus comercios.";
+  return "Todavía no hay comercios en este país.";
+}
+
 export function useDriverForm(
   save: (form: DriverForm) => Promise<DriverSaveResult>,
   owners: DriverOwner[],
@@ -37,14 +42,19 @@ export function useDriverForm(
   const merchantSelection = useMerchantSelection(findDefaultMerchantIds(owners[0], merchants));
   const [result, setResult] = useState<DriverSaveResult>({ fieldErrors: {} });
   const [isPending, startTransition] = useTransition();
-  const servableMerchants = merchants.filter((merchant) => canDriverServeMerchant(owner, merchant));
+  const servableMerchants = merchants.filter((merchant) =>
+    canDriverServeMerchant({ owner, countryId }, merchant),
+  );
+  const merchantsEmptyMessage = findMerchantsEmptyMessage(owner, countryId);
 
   function updateField(field: DriverTextField, value: string) {
     setFields((current) => ({ ...current, [field]: value }));
   }
 
+  // Los comercios elegidos son del país anterior: un motorista de Volá! solo atiende los de su país.
   function selectCountry(selectedCountryId: string) {
     setCountryId(Number(selectedCountryId));
+    merchantSelection.setSelectedMerchantIds([]);
   }
 
   function selectOwner(ownerId: string) {
@@ -79,6 +89,7 @@ export function useDriverForm(
     owner,
     countryId,
     servableMerchants,
+    merchantsEmptyMessage,
     selectedMerchantIds: merchantSelection.selectedMerchantIds,
     toggleMerchants: merchantSelection.toggleMerchants,
     result,
