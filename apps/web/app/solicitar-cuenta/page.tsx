@@ -57,6 +57,12 @@ export default function RequestAccountPage() {
           Revisá su estado
         </Link>
       </p>
+      <p className="text-sm">
+        Antes de enviarla, leé nuestra{" "}
+        <Link href="/privacidad" className="font-semibold text-accion underline-offset-4 hover:underline">
+          Política de privacidad
+        </Link>
+      </p>
     </PublicPageShell>
   );
 }

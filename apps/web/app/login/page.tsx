@@ -31,6 +31,11 @@ export default function LoginPage() {
               Revisá el estado de tu solicitud
             </Link>
           </p>
+          <p>
+            <Link href="/privacidad" className="font-semibold text-accion underline-offset-4 hover:underline">
+              Política de privacidad
+            </Link>
+          </p>
         </div>
       </div>
     </main>
