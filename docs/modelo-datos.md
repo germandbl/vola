@@ -33,6 +33,8 @@ erDiagram
   countries ||--o{ account_requests : "tiene"
   users |o--o{ account_requests : "revisa"
   account_requests ||--o{ account_request_documents : "lleva"
+  users |o--o{ audit_logs : "hace"
+  organizations |o--o{ audit_logs : "registra"
   drivers ||--o{ driver_merchant_assignments : "trabaja en"
 
   countries {
@@ -230,10 +232,19 @@ erDiagram
     varchar storage_key UK
     timestamp created_at
   }
+  audit_logs {
+    bigint id PK
+    bigint user_id FK
+    bigint organization_id FK
+    varchar action
+    smallint status_code
+    jsonb details
+    timestamp created_at
+  }
 ```
 
 Relaciones:
-- Uno a muchos: un país tiene muchas organizaciones y muchos motoristas; una organización tiene muchos usuarios, equipos y comercios; un rol tiene muchos usuarios y permisos; un usuario tiene muchos permisos y sesiones; una tarifa de envío tiene muchos rangos; un comercio tiene muchos rangos de tarifa por cantidad de pedidos y muchas sucursales; una sucursal tiene un horario por cada día de la semana; una organización tiene muchos clientes; un cliente, una sucursal y un usuario tienen muchos pedidos; un pedido tiene muchos productos; una solicitud de cuenta tiene muchos documentos; un país tiene muchas solicitudes; un usuario revisa muchas solicitudes.
+- Uno a muchos: un país tiene muchas organizaciones y muchos motoristas; una organización tiene muchos usuarios, equipos y comercios; un rol tiene muchos usuarios y permisos; un usuario tiene muchos permisos y sesiones; una tarifa de envío tiene muchos rangos; un comercio tiene muchos rangos de tarifa por cantidad de pedidos y muchas sucursales; una sucursal tiene un horario por cada día de la semana; una organización tiene muchos clientes; un cliente, una sucursal y un usuario tienen muchos pedidos; un pedido tiene muchos productos; una solicitud de cuenta tiene muchos documentos; un país tiene muchas solicitudes; un usuario revisa muchas solicitudes; un usuario y una organización tienen muchas entradas en la bitácora de auditoría.
 - Uno a uno: un usuario puede ser un motorista; un comercio puede tener una tarifa de envío.
 - Muchos a muchos: motoristas y comercios, a través de driver_merchant_assignments (un motorista atiende uno o más comercios); usuarios y equipos, a través de team_members.
 
@@ -403,3 +414,11 @@ Todas las tablas tienen `id` como llave primaria (bigint generado por la base) y
 - UNIQUE: account_request_id con kind (un documento de cada tipo por solicitud). storage_key.
 - El archivo está en el bucket privado de S3; storage_key es su ruta ahí (ver `docs/decisiones/0004-documentos-en-s3.md`).
 - CHECK: kind solo puede ser identity_document o driver_license. content_type solo puede ser application/pdf, image/jpeg o image/png. size_bytes mayor que 0 y hasta 2 MB.
+
+### audit_logs
+
+- Llaves foráneas: user_id → users y organization_id → organizations, las dos opcionales (van vacías en acciones sin sesión, como un inicio de sesión fallido o pedir una cuenta). Al borrar el usuario o la organización: no se permite si tienen entradas.
+- NOT NULL: action, status_code, details, created_at.
+- action es el método y la ruta de la API (por ejemplo `PUT /orders/:orderId/cancel`); status_code es lo que respondió el servidor; details guarda los ids de la ruta y, en los inicios de sesión, el email que se probó.
+- Índices: created_at, y organization_id con created_at para la lista de cada comercio.
+- Solo se insertan filas: la API no edita ni borra la bitácora.

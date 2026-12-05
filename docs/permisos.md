@@ -41,6 +41,7 @@ Todos los permisos se revisan en el servidor (Nest). Las reglas están en `packa
 | Facturar envíos y registrar pagos | Sí | Sí | Con permiso `invoices.manage` | No | No | No |
 | Ver facturas | Todas | Todas | Todas, con `invoices.manage` | Solo las suyas | No | No |
 | Ver, aprobar y rechazar solicitudes de cuenta | Sí | No | No | No | No | No |
+| Ver la bitácora de auditoría | Toda | Toda | No | Solo la suya | No | No |
 
 ## Reglas de propiedad del dato
 
@@ -53,6 +54,7 @@ Todos los permisos se revisan en el servidor (Nest). Las reglas están en `packa
 - Pedir una cuenta no requiere sesión. El estado de una solicitud se ve solo con su código, que es aleatorio, y muestra el primer nombre, el estado, las fechas y el motivo del rechazo; nunca el email, el teléfono ni los documentos.
 - Aprobar una solicitud de comercio crea una organización y su `administrator`; aprobar una de motorista crea un `driver` de Volá!. Por eso solo lo hace el superadmin, igual que crear organizaciones.
 - El driver todavía no tiene acciones propias; solo puede iniciar sesión.
+- La bitácora de auditoría se filtra en el servidor: el administrador de un cliente solo recibe las acciones de los usuarios de su organización. Las reglas están en `canViewAuditLogs` y `canViewAllAuditLogs`.
 
 ## Reglas en la base de datos
 
