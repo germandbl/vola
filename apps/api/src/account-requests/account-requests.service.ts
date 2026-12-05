@@ -26,6 +26,7 @@ import {
   type StoredDocument,
 } from '../document-storage/document-storage.service.js';
 import { UsersService } from '../users/users.service.js';
+import { hasMatchingSignature } from './document-signature.js';
 import {
   accountRequestDocuments,
   accountRequests,
@@ -36,6 +37,9 @@ export type UploadedDocuments = Partial<
 >;
 
 type ApplicantForm = DriverAccountRequestForm & { businessName?: string };
+
+const DOCUMENT_CONTENT_MISMATCH_MESSAGE =
+  'El archivo no es una foto JPG o PNG ni un PDF. Subí otro archivo.';
 
 function generateRequestCode(): string {
   let code = '';
@@ -72,7 +76,13 @@ function assertDocumentsAreValid(documents: UploadedDocuments): void {
     const error = findDocumentError(
       file && { sizeBytes: file.size, contentType: file.mimetype },
     );
-    if (error) fieldErrors[kind] = error;
+    if (error) {
+      fieldErrors[kind] = error;
+      continue;
+    }
+    if (file && !hasMatchingSignature(file.buffer, file.mimetype)) {
+      fieldErrors[kind] = DOCUMENT_CONTENT_MISMATCH_MESSAGE;
+    }
   }
   if (Object.keys(fieldErrors).length > 0) {
     throw createFieldErrorsException(fieldErrors);
