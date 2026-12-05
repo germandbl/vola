@@ -195,3 +195,13 @@ export function canAccessInvoices(user: AuthUser): boolean {
 export function canReviewAccountRequests(user: AuthUser): boolean {
   return user.role === RoleName.Superadmin;
 }
+
+export function canViewAllAuditLogs(user: AuthUser): boolean {
+  return canManageAllOrganizations(user);
+}
+
+// El administrador de un comercio ve lo que hicieron los usuarios de su organización.
+export function canViewAuditLogs(user: AuthUser): boolean {
+  if (canViewAllAuditLogs(user)) return true;
+  return user.role === RoleName.Administrator;
+}
