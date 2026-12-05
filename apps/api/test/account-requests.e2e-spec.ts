@@ -131,6 +131,31 @@ describe('Account requests (integration): asking for an account and checking its
     ]);
   });
 
+  it('rejects a file whose content does not match the type it claims', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/account-requests/driver')
+      .field('name', 'Luis Martínez')
+      .field('email', DRIVER_EMAIL)
+      .field('phoneNumber', '+50499998888')
+      .field('countryId', String(countryId))
+      .field('password', TEST_PASSWORD)
+      .attach(DriverDocumentKind.IdentityDocument, IDENTITY_PDF, {
+        filename: 'dni.pdf',
+        contentType: 'application/pdf',
+      })
+      .attach(DriverDocumentKind.DriverLicense, Buffer.from('<script>alert(1)</script>'), {
+        filename: 'licencia.pdf',
+        contentType: 'application/pdf',
+      })
+      .expect(400);
+    expect(response.body.issues).toEqual([
+      {
+        path: [DriverDocumentKind.DriverLicense],
+        message: 'El archivo no es una foto JPG o PNG ni un PDF. Subí otro archivo.',
+      },
+    ]);
+  });
+
   it('lets the superadmin see the documents, reject with a reason and the driver apply again', async () => {
     const submitted = await submitDriverRequest(Object.values(DriverDocumentKind)).expect(201);
     const code = submitted.body.code as string;

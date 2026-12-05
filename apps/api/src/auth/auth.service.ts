@@ -11,6 +11,7 @@ import {
   authUserColumns,
   toAuthUser,
 } from '../users/users.service.js';
+import { LoginAttemptsService } from './login-attempts.service.js';
 import { verifyPassword } from './passwords.js';
 import { sessions } from './sessions.schema.js';
 
@@ -29,19 +30,24 @@ export class AuthService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
     private readonly usersService: UsersService,
+    private readonly loginAttemptsService: LoginAttemptsService,
   ) {}
 
   async login({ email, password }: LoginRequest): Promise<LoginResponse> {
+    this.loginAttemptsService.assertCanTryLogin(email);
     const user = await this.usersService.findByEmail(email);
     if (!user) {
+      this.loginAttemptsService.recordFailedLogin(email);
       throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
     }
 
     const isPasswordValid = await verifyPassword(password, user.passwordHash);
     if (!isPasswordValid) {
+      this.loginAttemptsService.recordFailedLogin(email);
       throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
     }
 
+    this.loginAttemptsService.clearFailedLogins(email);
     const token = await this.createSession(user.id);
     const authUser = await this.usersService.findAuthUserById(user.id);
     return { token, user: authUser };
