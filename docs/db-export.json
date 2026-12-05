@@ -1,0 +1,1720 @@
+{
+  "generado_at": "2026-12-05T23:28:08Z",
+  "motor": "postgres",
+  "control_acceso": "servidor",
+  "verificacion_path": "packages/shared/src/organization-access.ts",
+  "tablas": [
+    {
+      "nombre": "account_request_documents",
+      "filas": 4,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "account_request_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "kind",
+          "tipo": "driver_document_kinds",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "file_name",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "content_type",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "size_bytes",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "storage_key",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "account_request_documents_account_request_id_kind_unique",
+        "account_request_documents_pkey",
+        "account_request_documents_storage_key_key"
+      ],
+      "relaciones": [
+        {
+          "columna": "account_request_id",
+          "referencia": "account_requests.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "account_requests",
+      "filas": 2,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "code",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "type",
+          "tipo": "account_request_types",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "status",
+          "tipo": "account_request_statuses",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "name",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "email",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "phone_number",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "password_hash",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "country_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "business_name",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "rejection_reason",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "reviewed_by_user_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "reviewed_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "created_user_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "account_requests_code_key",
+        "account_requests_pending_email_unique",
+        "account_requests_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "country_id",
+          "referencia": "countries.id"
+        },
+        {
+          "columna": "created_user_id",
+          "referencia": "users.id"
+        },
+        {
+          "columna": "reviewed_by_user_id",
+          "referencia": "users.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "audit_logs",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "user_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "organization_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "action",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "status_code",
+          "tipo": "smallint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "details",
+          "tipo": "jsonb",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "audit_logs_created_at_index",
+        "audit_logs_organization_created_at_index",
+        "audit_logs_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "organization_id",
+          "referencia": "organizations.id"
+        },
+        {
+          "columna": "user_id",
+          "referencia": "users.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "branches",
+      "filas": 3,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "merchant_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "name",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "address",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "latitude",
+          "tipo": "numeric(9,6)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "longitude",
+          "tipo": "numeric(9,6)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "branches_merchant_id_name_unique",
+        "branches_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "merchant_id",
+          "referencia": "merchants.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "branch_opening_hours",
+      "filas": 21,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "branch_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "day",
+          "tipo": "days_of_week",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "is_open",
+          "tipo": "boolean",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "opens_at",
+          "tipo": "time without time zone",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "closes_at",
+          "tipo": "time without time zone",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "branch_opening_hours_branch_id_day_unique",
+        "branch_opening_hours_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "branch_id",
+          "referencia": "branches.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "cash_settlements",
+      "filas": 3,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "type",
+          "tipo": "settlement_types",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "driver_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "organization_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "amount",
+          "tipo": "numeric(12,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "settled_by_user_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "cash_settlements_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "driver_id",
+          "referencia": "drivers.id"
+        },
+        {
+          "columna": "organization_id",
+          "referencia": "organizations.id"
+        },
+        {
+          "columna": "settled_by_user_id",
+          "referencia": "users.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "countries",
+      "filas": 7,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "name",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "code",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "currency",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "countries_code_key",
+        "countries_name_key",
+        "countries_pkey"
+      ],
+      "relaciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "customers",
+      "filas": 5,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "organization_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "name",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "phone_number",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "customers_organization_id_phone_number_unique",
+        "customers_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "organization_id",
+          "referencia": "organizations.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "delivery_fee_rate_ranges",
+      "filas": 3,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "rate_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "up_to_km",
+          "tipo": "numeric(6,2)",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "fee",
+          "tipo": "numeric(10,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "delivery_fee_rate_ranges_pkey",
+        "delivery_fee_rate_ranges_rate_id_up_to_km_unique"
+      ],
+      "relaciones": [
+        {
+          "columna": "rate_id",
+          "referencia": "delivery_fee_rates.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "delivery_fee_rates",
+      "filas": 2,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "extra_fee_per_km",
+          "tipo": "numeric(10,2)",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "merchant_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "delivery_fee_rates_merchant_id_key",
+        "delivery_fee_rates_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "merchant_id",
+          "referencia": "merchants.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "driver_merchant_assignments",
+      "filas": 4,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "driver_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "merchant_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "driver_merchant_assignments_driver_id_merchant_id_unique",
+        "driver_merchant_assignments_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "driver_id",
+          "referencia": "drivers.id"
+        },
+        {
+          "columna": "merchant_id",
+          "referencia": "merchants.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "drivers",
+      "filas": 3,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "user_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "country_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "is_available",
+          "tipo": "boolean",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "latitude",
+          "tipo": "double precision",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "longitude",
+          "tipo": "double precision",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "location_accuracy_meters",
+          "tipo": "double precision",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "location_recorded_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "drivers_pkey",
+        "drivers_user_id_key"
+      ],
+      "relaciones": [
+        {
+          "columna": "country_id",
+          "referencia": "countries.id"
+        },
+        {
+          "columna": "user_id",
+          "referencia": "users.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "invoices",
+      "filas": 1,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "organization_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "amount",
+          "tipo": "numeric(12,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_by_user_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "paid_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "paid_by_user_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "type",
+          "tipo": "invoice_types",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "period_start",
+          "tipo": "date",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "period_end",
+          "tipo": "date",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "invoices_organization_type_period_index",
+        "invoices_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "created_by_user_id",
+          "referencia": "users.id"
+        },
+        {
+          "columna": "organization_id",
+          "referencia": "organizations.id"
+        },
+        {
+          "columna": "paid_by_user_id",
+          "referencia": "users.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "merchants",
+      "filas": 3,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "organization_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "name",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "contact_name",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "contact_email",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "contact_phone",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "delivery_fee_basis",
+          "tipo": "delivery_fee_bases",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "merchants_organization_id_name_unique",
+        "merchants_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "organization_id",
+          "referencia": "organizations.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "order_count_fee_ranges",
+      "filas": 2,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "up_to_order_count",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "fee",
+          "tipo": "numeric(10,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "merchant_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "order_count_fee_ranges_merchant_id_up_to_order_count_unique",
+        "order_count_fee_ranges_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "merchant_id",
+          "referencia": "merchants.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "order_items",
+      "filas": 5,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "order_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "name",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "quantity",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "unit_price",
+          "tipo": "numeric(10,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "order_items_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "order_id",
+          "referencia": "orders.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "orders",
+      "filas": 5,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "organization_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "branch_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "customer_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_by_user_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "status",
+          "tipo": "order_statuses",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "delivery_address",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "delivery_latitude",
+          "tipo": "numeric(9,6)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "delivery_longitude",
+          "tipo": "numeric(9,6)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "subtotal",
+          "tipo": "numeric(10,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "customer_delivery_fee",
+          "tipo": "numeric(10,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "total",
+          "tipo": "numeric(10,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "vola_delivery_fee",
+          "tipo": "numeric(10,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "delivery_fee_basis",
+          "tipo": "delivery_fee_bases",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "distance_km",
+          "tipo": "numeric(7,2)",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "driver_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "assigned_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "status_changed_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "cancellation_reason",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "preparation_started_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "ready_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "tracking_code",
+          "tipo": "uuid",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "payment_method",
+          "tipo": "payment_methods",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "driver_settlement_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "merchant_settlement_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "invoice_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": true
+        }
+      ],
+      "indices": [
+        "orders_pkey",
+        "orders_tracking_code_key"
+      ],
+      "relaciones": [
+        {
+          "columna": "branch_id",
+          "referencia": "branches.id"
+        },
+        {
+          "columna": "created_by_user_id",
+          "referencia": "users.id"
+        },
+        {
+          "columna": "customer_id",
+          "referencia": "customers.id"
+        },
+        {
+          "columna": "driver_id",
+          "referencia": "drivers.id"
+        },
+        {
+          "columna": "driver_settlement_id",
+          "referencia": "cash_settlements.id"
+        },
+        {
+          "columna": "invoice_id",
+          "referencia": "invoices.id"
+        },
+        {
+          "columna": "merchant_settlement_id",
+          "referencia": "cash_settlements.id"
+        },
+        {
+          "columna": "organization_id",
+          "referencia": "organizations.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "order_status_changes",
+      "filas": 20,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "order_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "status",
+          "tipo": "order_statuses",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "cancellation_reason",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "changed_by_user_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "order_status_changes_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "changed_by_user_id",
+          "referencia": "users.id"
+        },
+        {
+          "columna": "order_id",
+          "referencia": "orders.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "organizations",
+      "filas": 3,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "name",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "country_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "type",
+          "tipo": "organization_types",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "organizations_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "country_id",
+          "referencia": "countries.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "role_permissions",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "role_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "permission_key",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "role_permissions_pkey",
+        "role_permissions_role_id_permission_key_unique"
+      ],
+      "relaciones": [
+        {
+          "columna": "role_id",
+          "referencia": "roles.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "roles",
+      "filas": 4,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "name",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "roles_name_key",
+        "roles_pkey"
+      ],
+      "relaciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "software_contracts",
+      "filas": 1,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "organization_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "currency",
+          "tipo": "character varying(3)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "starts_on",
+          "tipo": "date",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "monthly_fee",
+          "tipo": "numeric(12,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "included_orders",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "extra_order_fee",
+          "tipo": "numeric(12,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "updated_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "software_contracts_organization_id_key",
+        "software_contracts_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "organization_id",
+          "referencia": "organizations.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "software_invoice_details",
+      "filas": 1,
+      "columnas": [
+        {
+          "nombre": "invoice_id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "contract_currency",
+          "tipo": "character varying(3)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "monthly_fee",
+          "tipo": "numeric(12,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "included_orders",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "extra_order_fee",
+          "tipo": "numeric(12,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "order_count",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "extra_order_count",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "subtotal",
+          "tipo": "numeric(12,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "exchange_rate",
+          "tipo": "numeric(14,6)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "month_fraction",
+          "tipo": "numeric(10,6)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "prorated_monthly_fee",
+          "tipo": "numeric(12,2)",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "prorated_included_orders",
+          "tipo": "integer",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "software_invoice_details_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "invoice_id",
+          "referencia": "invoices.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "team_members",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "user_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "team_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "team_members_pkey",
+        "team_members_team_id_user_id_unique"
+      ],
+      "relaciones": [
+        {
+          "columna": "team_id",
+          "referencia": "teams.id"
+        },
+        {
+          "columna": "user_id",
+          "referencia": "users.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "teams",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "name",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "organization_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "teams_organization_id_name_unique",
+        "teams_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "organization_id",
+          "referencia": "organizations.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "user_permissions",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "user_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "permission_key",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "user_permissions_pkey",
+        "user_permissions_user_id_permission_key_unique"
+      ],
+      "relaciones": [
+        {
+          "columna": "user_id",
+          "referencia": "users.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "users",
+      "filas": 6,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "name",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "email",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "phone_number",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "role_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "organization_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "password_hash",
+          "tipo": "character varying",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "users_email_key",
+        "users_pkey"
+      ],
+      "relaciones": [
+        {
+          "columna": "organization_id",
+          "referencia": "organizations.id"
+        },
+        {
+          "columna": "role_id",
+          "referencia": "roles.id"
+        }
+      ],
+      "politicas_rls": []
+    }
+  ]
+}
