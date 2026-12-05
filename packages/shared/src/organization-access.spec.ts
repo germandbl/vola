@@ -8,6 +8,8 @@ import {
   canManageMerchants,
   canManageOwnDrivers,
   canReviewAccountRequests,
+  canViewAllAuditLogs,
+  canViewAuditLogs,
   canViewOrganization,
 } from "./organization-access.js";
 import { OrganizationType } from "./organizations.js";
@@ -199,5 +201,31 @@ describe("canReviewAccountRequests", () => {
     expect(canReviewAccountRequests(superadmin)).toBe(true);
     expect(canReviewAccountRequests(platformAdministrator)).toBe(false);
     expect(canReviewAccountRequests(clientAdministrator)).toBe(false);
+  });
+});
+
+describe("canViewAuditLogs", () => {
+  it("lets Volá! administrators see every log and a merchant administrator only theirs", () => {
+    const platformAdministrator = createClientUser({
+      role: RoleName.Administrator,
+      organizationId: PLATFORM_ORGANIZATION_ID,
+      organizationType: OrganizationType.Platform,
+    });
+    const clientAdministrator = createClientUser({ role: RoleName.Administrator });
+    expect(canViewAllAuditLogs(platformAdministrator)).toBe(true);
+    expect(canViewAuditLogs(clientAdministrator)).toBe(true);
+    expect(canViewAllAuditLogs(clientAdministrator)).toBe(false);
+  });
+
+  it("keeps agents and drivers out of the audit log", () => {
+    const platformAgent = createClientUser({
+      organizationId: PLATFORM_ORGANIZATION_ID,
+      organizationType: OrganizationType.Platform,
+      permissions: Object.values(Permission),
+    });
+    const driver = createClientUser({ role: RoleName.Driver });
+    expect(canViewAuditLogs(createClientUser({}))).toBe(false);
+    expect(canViewAuditLogs(platformAgent)).toBe(false);
+    expect(canViewAuditLogs(driver)).toBe(false);
   });
 });

@@ -19,3 +19,4 @@ export * from './operation-map.js';
 export * from './invoices.js';
 export * from './software-contracts.js';
 export * from './account-requests.js';
+export * from './audit-logs.js';
