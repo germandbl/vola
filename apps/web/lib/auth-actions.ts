@@ -11,6 +11,7 @@ import {
 } from "./session-cookie";
 
 const HTTP_UNAUTHORIZED = 401;
+const HTTP_TOO_MANY_REQUESTS = 429;
 
 export interface LoginState {
   email: string;
@@ -63,6 +64,13 @@ export async function login(
       email,
       fieldErrors: {},
       formError: "El email o la contraseña no coinciden. Probá de nuevo.",
+    };
+  }
+  if (response.status === HTTP_TOO_MANY_REQUESTS) {
+    return {
+      email,
+      fieldErrors: {},
+      formError: "Hiciste muchos intentos. Esperá 15 minutos y probá de nuevo.",
     };
   }
   if (!response.ok) {

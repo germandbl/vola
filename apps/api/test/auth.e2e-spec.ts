@@ -27,6 +27,14 @@ describe('AuthController (e2e)', () => {
       .expect(400);
   });
 
+  it('/auth/login (POST) blocks the email after five failed logins', async () => {
+    const wrongLogin = { email: 'nadie@vola.test', password: 'no-es-la-clave' };
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await request(app.getHttpServer()).post('/auth/login').send(wrongLogin).expect(401);
+    }
+    await request(app.getHttpServer()).post('/auth/login').send(wrongLogin).expect(429);
+  });
+
   afterEach(async () => {
     await app.close();
   });
