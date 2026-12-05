@@ -1,5 +1,8 @@
 import "server-only";
 import {
+  auditLogSummarySchema,
+  type AuditLogListQuery,
+  type AuditLogSummary,
   type InvoiceOrder,
   invoiceOrderSchema,
   accountRequestDetailSchema,
@@ -275,4 +278,8 @@ export function getAccountRequestsPage(
 
 export function getAccountRequest(requestId: number): Promise<AccountRequestDetail> {
   return getFromApi(`/account-requests/${requestId}`, accountRequestDetailSchema);
+}
+
+export function getAuditLogsPage(query: AuditLogListQuery): Promise<Paginated<AuditLogSummary>> {
+  return getFromApi(`/audit-logs?${toQueryString(query)}`, paginatedSchema(auditLogSummarySchema));
 }

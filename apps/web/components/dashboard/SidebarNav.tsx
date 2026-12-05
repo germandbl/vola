@@ -8,6 +8,7 @@ import {
   House,
   MapPinned,
   ReceiptText,
+  ScrollText,
   UserRoundPlus,
   type LucideIcon,
 } from "lucide-react";
@@ -21,7 +22,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-export type NavIcon = "home" | "orders" | "drivers" | "map" | "settlements" | "invoices" | "organizations" | "accountRequests";
+export type NavIcon = "home" | "orders" | "drivers" | "map" | "settlements" | "invoices" | "organizations" | "accountRequests" | "auditLogs";
 
 export interface NavItem {
   href: string;
@@ -38,6 +39,7 @@ const NAV_ICON: Record<NavIcon, LucideIcon> = {
   invoices: FileText,
   organizations: Building2,
   accountRequests: UserRoundPlus,
+  auditLogs: ScrollText,
 };
 
 function isNavItemActive(pathname: string, href: string): boolean {
