@@ -34,6 +34,15 @@ function findStatusCode(error: unknown): number {
   return HttpStatus.INTERNAL_SERVER_ERROR;
 }
 
+// Las rutas auditadas solo tienen parámetros simples como :orderId; un comodín traería una lista.
+function readRouteParams(request: Request): Record<string, string> {
+  const routeParams: Record<string, string> = {};
+  for (const [name, value] of Object.entries(request.params)) {
+    if (typeof value === 'string') routeParams[name] = value;
+  }
+  return routeParams;
+}
+
 function readLoginEmail(request: Request): Record<string, string> {
   const body: unknown = request.body;
   if (typeof body !== 'object' || body === null) return {};
@@ -106,7 +115,7 @@ export class AuditLogInterceptor implements NestInterceptor {
       statusCode,
       userId: user?.id ?? null,
       organizationId: user?.organizationId ?? null,
-      details: { ...request.params, ...loginDetails },
+      details: { ...readRouteParams(request), ...loginDetails },
     });
   }
 }
