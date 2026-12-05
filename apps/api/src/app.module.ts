@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AccountRequestsModule } from './account-requests/account-requests.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AuditLogsModule } from './audit-logs/audit-logs.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BranchesModule } from './branches/branches.module.js';
 import { CountriesModule } from './countries/countries.module.js';
@@ -22,6 +23,7 @@ import { UsersModule } from './users/users.module.js';
   imports: [
     DatabaseModule,
     AccountRequestsModule,
+    AuditLogsModule,
     AuthModule,
     BranchesModule,
     CountriesModule,
