@@ -12,6 +12,8 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   title: "Volá! · Panel",
   description: "Panel de comercios y administradores de Volá!",
+  // Token de propiedad del curso: la plataforma lo busca en la app para confirmar que es nuestra.
+  other: { "propiedad-token": "LEARN-CAP-8C8378DA" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
