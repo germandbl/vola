@@ -8,6 +8,8 @@ import {
   type DriverReport,
   type ReportQuery,
   auditLogSummarySchema,
+  auditLogDetailSchema,
+  type AuditLogDetail,
   type AuditLogListQuery,
   type AuditLogSummary,
   type InvoiceOrder,
@@ -289,6 +291,10 @@ export function getAccountRequest(requestId: number): Promise<AccountRequestDeta
 
 export function getAuditLogsPage(query: AuditLogListQuery): Promise<Paginated<AuditLogSummary>> {
   return getFromApi(`/audit-logs?${toQueryString(query)}`, paginatedSchema(auditLogSummarySchema));
+}
+
+export function getAuditLog(auditLogId: number): Promise<AuditLogDetail> {
+  return getFromApi(`/audit-logs/${auditLogId}`, auditLogDetailSchema);
 }
 
 export function getDashboard(): Promise<Dashboard> {

@@ -1,6 +1,7 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
 import {
   auditLogListQuerySchema,
+  type AuditLogDetail,
   type AuditLogListQuery,
   type AuditLogSummary,
   type AuthUser,
@@ -21,5 +22,13 @@ export class AuditLogsController {
     query: AuditLogListQuery,
   ): Promise<Paginated<AuditLogSummary>> {
     return this.auditLogsService.findPage(user, query);
+  }
+
+  @Get(':auditLogId')
+  findDetail(
+    @CurrentUser() user: AuthUser,
+    @Param('auditLogId', ParseIntPipe) auditLogId: number,
+  ): Promise<AuditLogDetail> {
+    return this.auditLogsService.findDetail(user, auditLogId);
   }
 }

@@ -16,6 +16,16 @@ export const dayOfWeekSchema = z.enum(DayOfWeek);
 
 export const DAYS_OF_WEEK: DayOfWeek[] = Object.values(DayOfWeek);
 
+export const DAY_OF_WEEK_LABEL: Record<DayOfWeek, string> = {
+  [DayOfWeek.Monday]: "Lunes",
+  [DayOfWeek.Tuesday]: "Martes",
+  [DayOfWeek.Wednesday]: "Miércoles",
+  [DayOfWeek.Thursday]: "Jueves",
+  [DayOfWeek.Friday]: "Viernes",
+  [DayOfWeek.Saturday]: "Sábado",
+  [DayOfWeek.Sunday]: "Domingo",
+};
+
 const TIME_PATTERN = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 const MIN_LATITUDE = -90;
 const MAX_LATITUDE = 90;

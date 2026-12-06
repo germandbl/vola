@@ -141,3 +141,61 @@ export const auditLogSummarySchema = z.object({
 });
 
 export type AuditLogSummary = z.infer<typeof auditLogSummarySchema>;
+
+// Cómo estaba la cosa que se cambió, ya en texto: los ids van como nombres y los montos con su moneda.
+export const auditSnapshotSchema = z.record(z.string(), z.string());
+
+export type AuditSnapshot = z.infer<typeof auditSnapshotSchema>;
+
+export const AUDIT_FIELD_LABEL: Record<string, string> = {
+  name: "Nombre",
+  email: "Email",
+  phoneNumber: "Teléfono",
+  country: "País",
+  role: "Rol",
+  permissions: "Permisos",
+  organization: "Organización",
+  merchant: "Comercio",
+  branch: "Sucursal",
+  address: "Dirección",
+  openingHours: "Horario",
+  contactName: "Contacto",
+  contactEmail: "Email de contacto",
+  contactPhone: "Teléfono de contacto",
+  deliveryFeeBasis: "Cobro del envío",
+  deliveryFeeRate: "Tarifa por distancia",
+  orderCountFeeRate: "Tarifa por pedidos del mes",
+  merchants: "Comercios",
+  customer: "Cliente",
+  deliveryAddress: "Dirección de entrega",
+  status: "Estado",
+  preparation: "Preparación",
+  driver: "Motorista",
+  paymentMethod: "Forma de pago",
+  subtotal: "Subtotal",
+  customerDeliveryFee: "Envío al cliente",
+  volaDeliveryFee: "Envío de Volá!",
+  total: "Total",
+  cancellationReason: "Motivo de cancelación",
+  type: "Tipo",
+  period: "Periodo",
+  amount: "Monto",
+  payment: "Pago",
+  currency: "Moneda",
+  startsOn: "Inicio",
+  monthlyFee: "Cuota mensual",
+  includedOrders: "Órdenes incluidas",
+  extraOrderFee: "Cobro por orden extra",
+  code: "Código",
+  businessName: "Negocio",
+  rejectionReason: "Motivo de rechazo",
+};
+
+export const auditLogDetailSchema = auditLogSummarySchema.extend({
+  // Los mismos datos de details, pero con el nombre de cada cosa en vez del id.
+  namedDetails: z.record(z.string(), z.string()),
+  before: auditSnapshotSchema.nullable(),
+  after: auditSnapshotSchema.nullable(),
+});
+
+export type AuditLogDetail = z.infer<typeof auditLogDetailSchema>;

@@ -1,4 +1,5 @@
 import {
+  ROLE_LABEL,
   RoleName,
   findAssignablePermissions,
   type OrganizationType,
@@ -23,7 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ROLE_LABEL, formatDate } from "@/lib/labels";
+import { formatDate } from "@/lib/labels";
 import { findFilters, hasActiveFilters } from "@/lib/list-query";
 import { getOrganizationUsersPage } from "@/lib/organizations-data";
 import { AgentPermissionsDialog } from "./AgentPermissionsDialog";
