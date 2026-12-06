@@ -1,3 +1,5 @@
+import { REGION_TIME_ZONE } from "@vola/shared";
+
 const MONEY_DECIMALS = 2;
 
 export function formatMoney(amount: number, currency: string | null): string {
@@ -10,7 +12,9 @@ export function formatMoney(amount: number, currency: string | null): string {
 }
 
 export function formatTime(isoDate: string): string {
-  return new Intl.DateTimeFormat("es-HN", { hour: "numeric", minute: "2-digit" }).format(
-    new Date(isoDate),
-  );
+  return new Intl.DateTimeFormat("es-HN", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: REGION_TIME_ZONE,
+  }).format(new Date(isoDate));
 }
