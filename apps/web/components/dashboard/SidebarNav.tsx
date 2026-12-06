@@ -3,6 +3,7 @@
 import {
   Bike,
   Building2,
+  ChartColumn,
   FileText,
   HandCoins,
   House,
@@ -22,7 +23,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-export type NavIcon = "home" | "orders" | "drivers" | "map" | "settlements" | "invoices" | "organizations" | "accountRequests" | "auditLogs";
+export type NavIcon = "home" | "orders" | "drivers" | "map" | "settlements" | "invoices" | "organizations" | "accountRequests" | "auditLogs" | "reports";
 
 export interface NavItem {
   href: string;
@@ -40,6 +41,7 @@ const NAV_ICON: Record<NavIcon, LucideIcon> = {
   organizations: Building2,
   accountRequests: UserRoundPlus,
   auditLogs: ScrollText,
+  reports: ChartColumn,
 };
 
 function isNavItemActive(pathname: string, href: string): boolean {
