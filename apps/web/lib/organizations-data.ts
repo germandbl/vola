@@ -1,5 +1,12 @@
 import "server-only";
 import {
+  branchReportSchema,
+  dashboardSchema,
+  driverReportSchema,
+  type BranchReport,
+  type Dashboard,
+  type DriverReport,
+  type ReportQuery,
   auditLogSummarySchema,
   type AuditLogListQuery,
   type AuditLogSummary,
@@ -282,4 +289,16 @@ export function getAccountRequest(requestId: number): Promise<AccountRequestDeta
 
 export function getAuditLogsPage(query: AuditLogListQuery): Promise<Paginated<AuditLogSummary>> {
   return getFromApi(`/audit-logs?${toQueryString(query)}`, paginatedSchema(auditLogSummarySchema));
+}
+
+export function getDashboard(): Promise<Dashboard> {
+  return getFromApi("/reports/dashboard", dashboardSchema);
+}
+
+export function getBranchReport(query: ReportQuery): Promise<BranchReport> {
+  return getFromApi(`/reports/branches?${toQueryString(query)}`, branchReportSchema);
+}
+
+export function getDriverReport(query: ReportQuery): Promise<DriverReport> {
+  return getFromApi(`/reports/drivers?${toQueryString(query)}`, driverReportSchema);
 }

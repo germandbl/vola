@@ -1,5 +1,5 @@
-// Centroamérica (salvo Panamá) usa UTC-6 todo el año, sin horario de verano.
-export const REGION_UTC_OFFSET_HOURS = -6;
+import { REGION_UTC_OFFSET_HOURS } from '@vola/shared';
+
 const MILLISECONDS_PER_HOUR = 60 * 60 * 1000;
 const MILLISECONDS_PER_DAY = 24 * MILLISECONDS_PER_HOUR;
 const OFFSET_MILLISECONDS = REGION_UTC_OFFSET_HOURS * MILLISECONDS_PER_HOUR;

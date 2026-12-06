@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Greeting, GreetingSkeleton } from "@/components/dashboard/Greeting";
-import { WelcomeEmptyState } from "@/components/dashboard/WelcomeEmptyState";
+import { HomeContent } from "@/components/home/HomeContent";
+import { HomeDashboardSkeleton } from "@/components/home/HomeDashboardSkeleton";
 
 export default function HomePage() {
   return (
@@ -8,7 +9,9 @@ export default function HomePage() {
       <Suspense fallback={<GreetingSkeleton />}>
         <Greeting />
       </Suspense>
-      <WelcomeEmptyState />
+      <Suspense fallback={<HomeDashboardSkeleton />}>
+        <HomeContent />
+      </Suspense>
     </div>
   );
 }

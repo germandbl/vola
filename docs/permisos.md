@@ -42,6 +42,7 @@ Todos los permisos se revisan en el servidor (Nest). Las reglas están en `packa
 | Ver facturas | Todas | Todas | Todas, con `invoices.manage` | Solo las suyas | No | No |
 | Ver, aprobar y rechazar solicitudes de cuenta | Sí | No | No | No | No | No |
 | Ver la bitácora de auditoría | Toda | Toda | No | Solo la suya | No | No |
+| Ver el inicio y los reportes, y exportarlos a Excel | Todas | Todas | Todas, con `organizations.view` u `orders.create` | Solo la suya | Solo la suya | No |
 
 ## Reglas de propiedad del dato
 
@@ -55,6 +56,7 @@ Todos los permisos se revisan en el servidor (Nest). Las reglas están en `packa
 - Aprobar una solicitud de comercio crea una organización y su `administrator`; aprobar una de motorista crea un `driver` de Volá!. Por eso solo lo hace el superadmin, igual que crear organizaciones.
 - El driver todavía no tiene acciones propias; solo puede iniciar sesión.
 - La bitácora de auditoría se filtra en el servidor: el administrador de un cliente solo recibe las acciones de los usuarios de su organización. Las reglas están en `canViewAuditLogs` y `canViewAllAuditLogs`.
+- El inicio y los reportes salen de las mismas órdenes que la persona puede ver, así que siguen las reglas de "Ver órdenes". La web arma el Excel con lo que responde la API, sin pedir más datos.
 
 ## Reglas en la base de datos
 

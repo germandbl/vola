@@ -84,3 +84,9 @@ export function formatMonthFraction(monthFraction: number): string {
   if (monthFraction === 1) return "1 mes";
   return `${monthFractionFormatter.format(monthFraction)} meses`;
 }
+
+const shortDayFormatter = new Intl.DateTimeFormat("es-HN", { day: "numeric", month: "short", timeZone: "UTC" });
+
+export function formatShortDay(date: string): string {
+  return shortDayFormatter.format(new Date(`${date}T00:00:00Z`));
+}

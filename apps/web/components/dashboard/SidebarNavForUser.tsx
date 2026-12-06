@@ -30,6 +30,9 @@ function getNavItems(user: AuthUser): NavItem[] {
   if (canAccessInvoices(user)) {
     items.push({ href: "/facturas", label: "Facturas", icon: "invoices" });
   }
+  if (canViewOrders(user)) {
+    items.push({ href: "/reportes", label: "Reportes", icon: "reports" });
+  }
   if (canReviewAccountRequests(user)) {
     items.push({ href: "/solicitudes", label: "Solicitudes", icon: "accountRequests" });
   }
