@@ -4,6 +4,7 @@ const MAX_SEARCH_LENGTH = 100;
 
 // Centroamérica (salvo Panamá) usa UTC-6 todo el año, sin horario de verano.
 export const REGION_UTC_OFFSET_HOURS = -6;
+export const REGION_TIME_ZONE = "America/Tegucigalpa";
 
 // Un día como "2026-11-15".
 export const DATE_PATTERN = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;

@@ -1,11 +1,12 @@
-import { OrganizationType } from "@vola/shared";
+import { OrganizationType, REGION_TIME_ZONE } from "@vola/shared";
 
 export const ORGANIZATION_TYPE_LABEL: Record<OrganizationType, string> = {
   [OrganizationType.Merchant]: "Cliente",
   [OrganizationType.Platform]: "Plataforma",
 };
 
-const dateFormatter = new Intl.DateTimeFormat("es-HN", { dateStyle: "medium" });
+// El panel se renderiza en el servidor, que corre en UTC: sin zona fija, las horas salen adelantadas.
+const dateFormatter = new Intl.DateTimeFormat("es-HN", { dateStyle: "medium", timeZone: REGION_TIME_ZONE });
 
 export function formatDate(isoDate: string): string {
   return dateFormatter.format(new Date(isoDate));
@@ -14,6 +15,7 @@ export function formatDate(isoDate: string): string {
 const dateTimeFormatter = new Intl.DateTimeFormat("es-HN", {
   dateStyle: "medium",
   timeStyle: "short",
+  timeZone: REGION_TIME_ZONE,
 });
 
 export function formatDateTime(isoDate: string): string {
@@ -43,7 +45,7 @@ export function formatOrderCount(orderCount: number): string {
   return `${orderCount} órdenes`;
 }
 
-const timeFormatter = new Intl.DateTimeFormat("es-HN", { timeStyle: "short" });
+const timeFormatter = new Intl.DateTimeFormat("es-HN", { timeStyle: "short", timeZone: REGION_TIME_ZONE });
 
 export function formatTime(isoDate: string): string {
   return timeFormatter.format(new Date(isoDate));
