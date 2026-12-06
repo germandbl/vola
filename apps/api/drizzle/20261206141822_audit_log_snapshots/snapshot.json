@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "b023d93c-4435-4450-bcea-3c543033b174",
+  "prevIds": [
+    "786a7825-1afb-43f4-853a-c66014e4c142"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "audit_logs",
+        "before"
+      ],
+      "writes": [
+        "s|col|public.audit_logs.before",
+        "n|col|public.audit_logs.before",
+        "e|col|public.audit_logs.before"
+      ],
+      "reads": [
+        "n|tbl|public.audit_logs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "audit_logs",
+        "after"
+      ],
+      "writes": [
+        "s|col|public.audit_logs.after",
+        "n|col|public.audit_logs.after",
+        "e|col|public.audit_logs.after"
+      ],
+      "reads": [
+        "n|tbl|public.audit_logs",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "audit_logs",
+        "name": "before",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "audit_logs",
+        "name": "after",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

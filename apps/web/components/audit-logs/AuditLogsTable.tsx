@@ -1,6 +1,7 @@
 import { AUDIT_ACTION_LABEL, AUDIT_DETAIL_LABEL, type AuditLogListQuery } from "@vola/shared";
 import { ScrollText } from "lucide-react";
 import { ListPagination } from "@/components/ListPagination";
+import { ViewDetailButton } from "@/components/ViewDetailButton";
 import { NoMatches } from "@/components/filters/NoMatches";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -53,6 +54,9 @@ export async function AuditLogsTable({ query, basePath }: AuditLogsTableProps) {
               <TableHead>Acción</TableHead>
               <TableHead>Detalle</TableHead>
               <TableHead>Resultado</TableHead>
+              <TableHead>
+                <span className="sr-only">Acciones</span>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -68,6 +72,9 @@ export async function AuditLogsTable({ query, basePath }: AuditLogsTableProps) {
                 <TableCell className="text-sm text-muted-foreground">{formatDetails(log.details)}</TableCell>
                 <TableCell>
                   <AuditResultChip statusCode={log.statusCode} />
+                </TableCell>
+                <TableCell className="text-right">
+                  <ViewDetailButton href={`/auditoria/${log.id}`} />
                 </TableCell>
               </TableRow>
             ))}

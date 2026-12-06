@@ -1,6 +1,5 @@
-import type { Branch } from "@vola/shared";
+import { DAY_OF_WEEK_LABEL, type Branch } from "@vola/shared";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DAY_OF_WEEK_LABEL } from "@/lib/labels";
 
 function describeHours(opensAt: string | null, closesAt: string | null): string {
   if (opensAt === null || closesAt === null) return "Cerrada";

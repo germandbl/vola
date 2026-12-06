@@ -1,8 +1,8 @@
+import { DAY_OF_WEEK_LABEL } from "@vola/shared";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import type { OpeningHoursInput } from "@/hooks/use-branch-form";
-import { DAY_OF_WEEK_LABEL } from "@/lib/labels";
 
 interface OpeningHoursFieldsProps {
   hours: OpeningHoursInput;

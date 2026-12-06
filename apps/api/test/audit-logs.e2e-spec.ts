@@ -1,5 +1,10 @@
 import { INestApplication } from '@nestjs/common';
-import { AuditAction, PaymentMethod, RoleName } from '@vola/shared';
+import {
+  AuditAction,
+  PaymentMethod,
+  RoleName,
+  type AuditLogDetail,
+} from '@vola/shared';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import {
@@ -18,6 +23,7 @@ import {
 } from './support/test-app.js';
 
 interface AuditLogRow {
+  id: number;
   action: string;
   statusCode: number;
   userEmail: string | null;
@@ -132,5 +138,36 @@ describe('Audit log (integration)', () => {
       .expect(201);
     const agentToken = await logIn(app, agentEmail);
     await sendAs(app, agentToken).get('/audit-logs').expect(403);
+  });
+
+  it('shows an order before and after it was cancelled, with names instead of ids', async () => {
+    const orderId = await createOrder(app, administratorToken, {
+      branchId: ownMerchant.branchId,
+      paymentMethod: PaymentMethod.Card,
+    });
+    await sendAs(app, superadminToken)
+      .put(`/orders/${orderId}/cancel`)
+      .send({ cancellationReason: 'El cliente ya no lo quiere' })
+      .expect(200);
+    const [log] = await findLogs(superadminToken, `?action=${encodeURIComponent(AuditAction.CancelOrder)}`);
+    const response = await sendAs(app, superadminToken).get(`/audit-logs/${log.id}`).expect(200);
+    const detail = response.body as AuditLogDetail;
+    expect(detail.namedDetails.orderId).toContain(`Orden #${orderId}`);
+    expect(detail.before).toMatchObject({ merchant: 'Baleadas Doña Tere', status: 'Nueva' });
+    expect(detail.after).toMatchObject({
+      status: 'Cancelada',
+      cancellationReason: 'El cliente ya no lo quiere',
+    });
+  });
+
+  it('keeps the detail of another organization out of reach', async () => {
+    const [log] = await findLogs(superadminToken, `?action=${encodeURIComponent(AuditAction.CancelOrder)}`);
+    await sendAs(app, administratorToken).get(`/audit-logs/${log.id}`).expect(404);
+  });
+
+  it('keeps no before and after for a login', async () => {
+    const [log] = await findLogs(superadminToken, `?action=${encodeURIComponent(AuditAction.Login)}`);
+    const response = await sendAs(app, superadminToken).get(`/audit-logs/${log.id}`).expect(200);
+    expect(response.body).toMatchObject({ before: null, after: null });
   });
 });

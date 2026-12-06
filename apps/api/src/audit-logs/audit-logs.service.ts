@@ -1,11 +1,18 @@
-import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import {
   PAGE_SIZE,
   auditActionSchema,
   canViewAllAuditLogs,
   canViewAuditLogs,
   type AuditAction,
+  type AuditLogDetail,
   type AuditLogListQuery,
+  type AuditSnapshot,
   type AuditLogSummary,
   type AuthUser,
   type Paginated,
@@ -16,7 +23,9 @@ import { containsText } from '../common/text-search.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { organizations } from '../organizations/organizations.schema.js';
 import { users } from '../users/users.schema.js';
+import { findNamedDetails } from './audit-detail-names.js';
 import { auditLogs } from './audit-logs.schema.js';
+import type { AuditSubject } from './snapshots/audit-subjects.js';
 
 export interface AuditEntry {
   action: AuditAction;
@@ -24,6 +33,27 @@ export interface AuditEntry {
   userId: number | null;
   organizationId: number | null;
   details: Record<string, string>;
+  before: AuditSnapshot | null;
+  after: AuditSnapshot | null;
+}
+
+const summaryColumns = {
+  id: auditLogs.id,
+  createdAt: auditLogs.createdAt,
+  action: auditLogs.action,
+  statusCode: auditLogs.statusCode,
+  details: auditLogs.details,
+  userName: users.name,
+  userEmail: users.email,
+  organizationName: organizations.name,
+};
+
+function findVisibleLogs(user: AuthUser): SQL | undefined {
+  if (!canViewAuditLogs(user)) {
+    throw new ForbiddenException(`User ${user.id} cannot view the audit log`);
+  }
+  if (canViewAllAuditLogs(user)) return undefined;
+  return eq(auditLogs.organizationId, user.organizationId);
 }
 
 function matchesUserSearch(search: string): SQL | undefined {
@@ -38,33 +68,24 @@ export class AuditLogsService {
     await this.database.insert(auditLogs).values(entry);
   }
 
+  loadSnapshot(
+    subject: AuditSubject,
+    subjectId: number,
+  ): Promise<AuditSnapshot | null> {
+    return subject.loadSnapshot(this.database, subjectId);
+  }
+
   async findPage(
     user: AuthUser,
     query: AuditLogListQuery,
   ): Promise<Paginated<AuditLogSummary>> {
-    if (!canViewAuditLogs(user)) {
-      throw new ForbiddenException(
-        `User ${user.id} cannot view the audit log`,
-      );
-    }
     const filters = and(
-      canViewAllAuditLogs(user)
-        ? undefined
-        : eq(auditLogs.organizationId, user.organizationId),
+      findVisibleLogs(user),
       query.action ? eq(auditLogs.action, query.action) : undefined,
       query.search ? matchesUserSearch(query.search) : undefined,
     );
     const rows = await this.database
-      .select({
-        id: auditLogs.id,
-        createdAt: auditLogs.createdAt,
-        action: auditLogs.action,
-        statusCode: auditLogs.statusCode,
-        details: auditLogs.details,
-        userName: users.name,
-        userEmail: users.email,
-        organizationName: organizations.name,
-      })
+      .select(summaryColumns)
       .from(auditLogs)
       .leftJoin(users, eq(auditLogs.userId, users.id))
       .leftJoin(organizations, eq(auditLogs.organizationId, organizations.id))
@@ -83,5 +104,27 @@ export class AuditLogsService {
       createdAt: row.createdAt.toISOString(),
     }));
     return toPaginated(items, query.page, totalItems);
+  }
+
+  async findDetail(user: AuthUser, auditLogId: number): Promise<AuditLogDetail> {
+    const [row] = await this.database
+      .select({
+        ...summaryColumns,
+        before: auditLogs.before,
+        after: auditLogs.after,
+      })
+      .from(auditLogs)
+      .leftJoin(users, eq(auditLogs.userId, users.id))
+      .leftJoin(organizations, eq(auditLogs.organizationId, organizations.id))
+      .where(and(findVisibleLogs(user), eq(auditLogs.id, auditLogId)));
+    if (!row) {
+      throw new NotFoundException(`Audit log ${auditLogId} not found`);
+    }
+    return {
+      ...row,
+      action: auditActionSchema.parse(row.action),
+      createdAt: row.createdAt.toISOString(),
+      namedDetails: await findNamedDetails(this.database, row.details),
+    };
   }
 }

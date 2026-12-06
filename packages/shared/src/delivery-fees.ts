@@ -10,6 +10,11 @@ export type DeliveryFeeBasis =
 
 export const deliveryFeeBasisSchema = z.enum(DeliveryFeeBasis);
 
+export const DELIVERY_FEE_BASIS_LABEL: Record<DeliveryFeeBasis, string> = {
+  [DeliveryFeeBasis.Distance]: "Por distancia",
+  [DeliveryFeeBasis.CompletedOrders]: "Por cantidad de pedidos del mes",
+};
+
 export const deliveryFeeBasisFormSchema = z.object({
   basis: z.enum(DeliveryFeeBasis, { error: "Elegí cómo se cobra el envío." }),
 });

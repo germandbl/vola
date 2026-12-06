@@ -1,3 +1,4 @@
+import type { AuditSnapshot } from '@vola/shared';
 import {
   bigint,
   index,
@@ -28,6 +29,9 @@ export const auditLogs = pgTable(
     action: varchar('action').notNull(),
     statusCode: smallint('status_code').notNull(),
     details: jsonb('details').$type<Record<string, string>>().notNull(),
+    // Sin antes ni después cuando la acción no cambia algo puntual (iniciar sesión) o cuando falló.
+    before: jsonb('before').$type<AuditSnapshot>(),
+    after: jsonb('after').$type<AuditSnapshot>(),
     createdAt: timestamp('created_at').notNull().defaultNow(),
   },
   (table) => [

@@ -10,11 +10,13 @@ import {
   AuditAction,
   auditActionSchema,
   loginResponseSchema,
+  type AuditSnapshot,
   type AuthUser,
 } from '@vola/shared';
 import type { Request, Response } from 'express';
 import { catchError, from, mergeMap, type Observable } from 'rxjs';
 import { AuditLogsService } from './audit-logs.service.js';
+import { AUDIT_SUBJECTS, findSubjectId } from './snapshots/audit-subjects.js';
 
 interface AuditedRequest extends Request {
   user?: AuthUser;
@@ -71,30 +73,73 @@ export class AuditLogInterceptor implements NestInterceptor {
     const action = findAuditAction(request);
     if (!action) return next.handle();
 
-    return next.handle().pipe(
-      mergeMap((responseBody: unknown) =>
-        from(
-          this.recordEntry({
-            request,
-            action,
-            statusCode: http.getResponse<Response>().statusCode,
-            user: findActingUser(request, responseBody),
-          }).then(() => responseBody),
-        ),
-      ),
-      catchError((error: unknown) =>
-        from(
-          this.recordEntry({
-            request,
-            action,
-            statusCode: findStatusCode(error),
-            user: request.user,
-          }).then(() => {
-            throw error;
-          }),
+    return from(this.loadSnapshot(action, readRouteParams(request))).pipe(
+      mergeMap((before) =>
+        next.handle().pipe(
+          mergeMap((responseBody: unknown) =>
+            from(
+              this.recordSuccess({
+                request,
+                action,
+                statusCode: http.getResponse<Response>().statusCode,
+                before,
+                responseBody,
+              }).then(() => responseBody),
+            ),
+          ),
+          // Si la acción falló no cambió nada, así que no se guarda antes ni después.
+          catchError((error: unknown) =>
+            from(
+              this.recordEntry({
+                request,
+                action,
+                statusCode: findStatusCode(error),
+                user: request.user,
+                snapshots: { before: null, after: null },
+              }).then(() => {
+                throw error;
+              }),
+            ),
+          ),
         ),
       ),
     );
+  }
+
+  private async recordSuccess({
+    request,
+    action,
+    statusCode,
+    before,
+    responseBody,
+  }: {
+    request: AuditedRequest;
+    action: AuditAction;
+    statusCode: number;
+    before: AuditSnapshot | null;
+    responseBody: unknown;
+  }): Promise<void> {
+    const routeParams = readRouteParams(request);
+    const after = await this.loadSnapshot(action, routeParams, responseBody);
+    await this.recordEntry({
+      request,
+      action,
+      statusCode,
+      user: findActingUser(request, responseBody),
+      snapshots: { before, after },
+    });
+  }
+
+  private async loadSnapshot(
+    action: AuditAction,
+    routeParams: Record<string, string>,
+    responseBody?: unknown,
+  ): Promise<AuditSnapshot | null> {
+    const subject = AUDIT_SUBJECTS[action];
+    if (!subject) return null;
+    const subjectId = findSubjectId(subject, routeParams, responseBody);
+    if (subjectId === null) return null;
+    return this.auditLogsService.loadSnapshot(subject, subjectId);
   }
 
   private recordEntry({
@@ -102,11 +147,13 @@ export class AuditLogInterceptor implements NestInterceptor {
     action,
     statusCode,
     user,
+    snapshots,
   }: {
     request: AuditedRequest;
     action: AuditAction;
     statusCode: number;
     user: AuthUser | undefined;
+    snapshots: { before: AuditSnapshot | null; after: AuditSnapshot | null };
   }): Promise<void> {
     const loginDetails =
       action === AuditAction.Login ? readLoginEmail(request) : {};
@@ -116,6 +163,7 @@ export class AuditLogInterceptor implements NestInterceptor {
       userId: user?.id ?? null,
       organizationId: user?.organizationId ?? null,
       details: { ...readRouteParams(request), ...loginDetails },
+      ...snapshots,
     });
   }
 }

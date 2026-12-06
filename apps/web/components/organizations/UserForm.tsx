@@ -1,6 +1,6 @@
 "use client";
 
-import { ASSIGNABLE_ROLES, MIN_PASSWORD_LENGTH, RoleName, userFormSchema } from "@vola/shared";
+import { ASSIGNABLE_ROLES, MIN_PASSWORD_LENGTH, ROLE_LABEL, RoleName, userFormSchema } from "@vola/shared";
 import { useActionState } from "react";
 import { FormErrorAlert } from "@/components/FormErrorAlert";
 import { PasswordInput } from "@/components/PasswordInput";
@@ -17,7 +17,6 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { useClientValidation } from "@/hooks/use-client-validation";
 import { INITIAL_FORM_STATE, type FormState } from "@/lib/form-state";
-import { ROLE_LABEL } from "@/lib/labels";
 
 interface UserFormProps {
   action: (previousState: FormState, formData: FormData) => Promise<FormState>;
