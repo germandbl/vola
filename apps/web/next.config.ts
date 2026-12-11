@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
 
@@ -35,4 +36,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Con SENTRY_AUTH_TOKEN (solo en Vercel) sube los source maps: los errores del navegador muestran el código real.
+// Sin el token, compila igual y no sube nada.
+export default withSentryConfig(nextConfig, {
+  org: "german-yl",
+  project: "vola-frontend",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  widenClientFileUpload: true,
+  silent: !process.env.CI,
+});
