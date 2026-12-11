@@ -1,0 +1,42 @@
+name: Respaldo
+
+# Todos los días a las 2:00 de la región (8:00 UTC), cuando casi no hay órdenes.
+# Si falla, GitHub avisa por correo a quien editó este archivo por última vez.
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+env:
+  # Otra región y otro proveedor que la base (Railway): si se pierde uno, queda el otro.
+  BACKUP_BUCKET: vola-project-backups
+  BACKUP_REGION: us-west-2
+  FILES_BUCKET: vola-project
+  FILES_REGION: us-east-2
+  AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_AWS_SECRET_ACCESS_KEY }}
+
+jobs:
+  backup:
+    name: Base de datos y documentos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Respaldar la base de producción
+        working-directory: apps/api
+        env:
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+        run: scripts/backup-database.sh
+
+      # El bucket borra solo los respaldos de la base con más de 30 días.
+      - name: Subir el respaldo de la base
+        working-directory: apps/api
+        run: |
+          aws s3 cp backups/ "s3://$BACKUP_BUCKET/database/" --recursive --region "$BACKUP_REGION"
+
+      # Sin --delete: un documento borrado por error en el bucket principal sigue en el respaldo.
+      - name: Copiar los documentos de las solicitudes
+        run: |
+          aws s3 sync "s3://$FILES_BUCKET" "s3://$BACKUP_BUCKET/files/" \
+            --source-region "$FILES_REGION" --region "$BACKUP_REGION"
