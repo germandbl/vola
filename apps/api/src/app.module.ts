@@ -12,6 +12,7 @@ import { DriversModule } from './drivers/drivers.module.js';
 import { HealthModule } from './health/health.module.js';
 import { InvoicesModule } from './invoices/invoices.module.js';
 import { MerchantsModule } from './merchants/merchants.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { OperationMapModule } from './operation-map/operation-map.module.js';
 import { OrganizationsModule } from './organizations/organizations.module.js';
@@ -34,6 +35,7 @@ import { UsersModule } from './users/users.module.js';
     HealthModule,
     InvoicesModule,
     MerchantsModule,
+    NotificationsModule,
     OrdersModule,
     OperationMapModule,
     OrganizationsModule,

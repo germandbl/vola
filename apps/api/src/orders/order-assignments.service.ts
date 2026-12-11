@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  NotificationKind,
   OrderStatus,
   canAssignOrders,
   canOrderBeAssigned,
@@ -24,6 +25,7 @@ import {
   driverMerchantAssignments,
   drivers,
 } from '../drivers/drivers.schema.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { users } from '../users/users.schema.js';
 import { orderStatusChanges, orders } from './orders.schema.js';
 import { OrdersService } from './orders.service.js';
@@ -41,6 +43,7 @@ export class OrderAssignmentsService {
   constructor(
     @Inject(DATABASE) private readonly database: Database,
     private readonly ordersService: OrdersService,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   // Solo motoristas disponibles que atienden el comercio de la sucursal: así un cliente ve los suyos y los de Volá! asignados a su comercio.
@@ -72,15 +75,22 @@ export class OrderAssignmentsService {
     }
     await this.ensureDriverIsAvailable(order, form.driverId);
 
-    // La condición driver_id IS NULL evita pisar una asignación hecha por otra persona al mismo tiempo.
-    const assignedOrders = await this.database
-      .update(orders)
-      .set({ driverId: form.driverId, assignedAt: new Date() })
-      .where(and(eq(orders.id, orderId), isNull(orders.driverId)))
-      .returning({ id: orders.id });
-    if (assignedOrders.length === 0) {
-      throw new ConflictException(`Order ${orderId} already has a driver`);
-    }
+    await this.database.transaction(async (transaction) => {
+      // La condición driver_id IS NULL evita pisar una asignación hecha por otra persona al mismo tiempo.
+      const assignedOrders = await transaction
+        .update(orders)
+        .set({ driverId: form.driverId, assignedAt: new Date() })
+        .where(and(eq(orders.id, orderId), isNull(orders.driverId)))
+        .returning({ id: orders.id });
+      if (assignedOrders.length === 0) {
+        throw new ConflictException(`Order ${orderId} already has a driver`);
+      }
+      await this.notificationsService.notifyDriver(transaction, {
+        driverId: form.driverId,
+        orderId,
+        kind: NotificationKind.OrderAssigned,
+      });
+    });
     return this.ordersService.findSummaryById(orderId);
   }
 
@@ -130,6 +140,18 @@ export class OrderAssignmentsService {
         .returning({ id: orders.id });
       if (updatedOrders.length === 0) {
         throw new ConflictException(`Order ${orderId} changed meanwhile`);
+      }
+      await this.notificationsService.notifyDriver(transaction, {
+        driverId: order.driverId,
+        orderId,
+        kind: NotificationKind.OrderUnassigned,
+      });
+      if (newDriverId !== null) {
+        await this.notificationsService.notifyDriver(transaction, {
+          driverId: newDriverId,
+          orderId,
+          kind: NotificationKind.OrderAssigned,
+        });
       }
       if (order.status === OrderStatus.New) return;
       await transaction.insert(orderStatusChanges).values({

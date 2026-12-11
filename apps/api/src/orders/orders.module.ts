@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { DeliveryFeesModule } from '../delivery-fees/delivery-fees.module.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
 import { RouteDistanceService } from '../google-maps/route-distance.service.js';
 import { DriverOrdersService } from './driver-orders.service.js';
 import { OrderAssignmentsService } from './order-assignments.service.js';
@@ -9,7 +10,7 @@ import { OrdersService } from './orders.service.js';
 import { VolaDeliveryFeeService } from './vola-delivery-fee.service.js';
 
 @Module({
-  imports: [DeliveryFeesModule],
+  imports: [DeliveryFeesModule, NotificationsModule],
   controllers: [OrdersController],
   providers: [
     DriverOrdersService,
