@@ -142,6 +142,22 @@ export const topBranchSchema = z.object({
 
 export type TopBranch = z.infer<typeof topBranchSchema>;
 
+// Embudo del mes: de las órdenes creadas, cuántas llegaron a cada paso del recorrido.
+export const orderFunnelSchema = z.object({
+  createdCount: z.number(),
+  assignedCount: z.number(),
+  pickedUpCount: z.number(),
+  deliveredCount: z.number(),
+});
+
+export type OrderFunnel = z.infer<typeof orderFunnelSchema>;
+
+// La métrica clave de Volá!: de cada 100 órdenes que entran, cuántas llegan al cliente.
+export function calculateDeliveryRatePercent(funnel: OrderFunnel): number | null {
+  if (funnel.createdCount === 0) return null;
+  return Math.round((funnel.deliveredCount / funnel.createdCount) * 100);
+}
+
 export const DASHBOARD_DAYS = 14;
 export const DASHBOARD_TOP_BRANCHES = 5;
 
@@ -159,6 +175,7 @@ export const dashboardSchema = z.object({
   pendingAccountRequestCount: z.number().nullable(),
   dailyDeliveries: z.array(dailyDeliveriesSchema),
   topBranchesThisMonth: z.array(topBranchSchema),
+  funnelThisMonth: orderFunnelSchema,
 });
 
 export type Dashboard = z.infer<typeof dashboardSchema>;

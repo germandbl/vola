@@ -10,6 +10,7 @@ import {
   type CurrencyAmount,
   type Dashboard,
   type DailyDeliveries,
+  type OrderFunnel,
   type TopBranch,
 } from '@vola/shared';
 import {
@@ -19,8 +20,10 @@ import {
   eq,
   gte,
   inArray,
+  isNotNull,
   isNull,
   lt,
+  or,
   sql,
   type SQL,
 } from 'drizzle-orm';
@@ -36,13 +39,21 @@ import { countries } from '../countries/countries.schema.js';
 import { DATABASE, type Database } from '../database/database.module.js';
 import { regionDeliveryDate } from '../invoices/invoice-queries.js';
 import { merchants } from '../merchants/merchants.schema.js';
-import { orders } from '../orders/orders.schema.js';
+import { orderStatusChanges, orders } from '../orders/orders.schema.js';
 import { organizations } from '../organizations/organizations.schema.js';
 import { countWhere, findVisibleOrders, sumWhere } from './report-queries.js';
 
 const isDelivered = eq(orders.status, OrderStatus.Delivered);
 const isCancelled = eq(orders.status, OrderStatus.Cancelled);
 const isActive = inArray(orders.status, ACTIVE_ORDER_STATUSES);
+
+// Volá! puede completar una orden sin que el motorista marque "en camino": entregada también cuenta como recogida.
+const wasPickedUp = or(
+  isDelivered,
+  sql`exists (select 1 from ${orderStatusChanges} where ${orderStatusChanges.orderId} = ${orders.id} and ${orderStatusChanges.status} = ${OrderStatus.OnTheWay})`,
+);
+// Liberar una orden le quita la fecha de asignación; si ya la habían recogido, igual tuvo motorista.
+const wasAssigned = or(isNotNull(orders.assignedAt), wasPickedUp);
 
 function isWithin(column: typeof orders.createdAt, range: { start: Date; end: Date }): SQL | undefined {
   return and(gte(column, range.start), lt(column, range.end));
@@ -57,6 +68,7 @@ export class DashboardService {
     const now = new Date();
     const today = findRegionDate(now);
     const todayRange = findRegionDayRange(today, today);
+    const thisMonth = { start: findStartOfRegionMonth(now), end: todayRange.end };
 
     const [counts] = await this.database
       .select({
@@ -85,10 +97,8 @@ export class DashboardService {
       driversOnRouteCount: driversOnRoute.count,
       pendingAccountRequestCount: await this.countPendingAccountRequests(user),
       dailyDeliveries: await this.findDailyDeliveries(visibleOrders, today),
-      topBranchesThisMonth: await this.findTopBranches(visibleOrders, {
-        start: findStartOfRegionMonth(now),
-        end: todayRange.end,
-      }),
+      topBranchesThisMonth: await this.findTopBranches(visibleOrders, thisMonth),
+      funnelThisMonth: await this.findOrderFunnel(visibleOrders, thisMonth),
     };
   }
 
@@ -157,6 +167,23 @@ export class DashboardService {
       .groupBy(branches.id, merchants.name, branches.name)
       .orderBy(desc(deliveredCount), merchants.name)
       .limit(DASHBOARD_TOP_BRANCHES);
+  }
+
+  // Sigue a las órdenes creadas en el período, aunque se hayan entregado después.
+  private async findOrderFunnel(
+    visibleOrders: SQL | undefined,
+    range: { start: Date; end: Date },
+  ): Promise<OrderFunnel> {
+    const [funnel] = await this.database
+      .select({
+        createdCount: sql<number>`count(*)`.mapWith(Number),
+        assignedCount: countWhere(wasAssigned),
+        pickedUpCount: countWhere(wasPickedUp),
+        deliveredCount: countWhere(isDelivered),
+      })
+      .from(orders)
+      .where(and(visibleOrders, isWithin(orders.createdAt, range)));
+    return funnel;
   }
 
   private async countPendingAccountRequests(user: AuthUser): Promise<number | null> {
