@@ -1,5 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Outfit } from "next/font/google";
+import { colors } from "@vola/shared";
+import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
@@ -24,8 +26,13 @@ export const metadata: Metadata = {
     locale: "es_419",
   },
   twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "Volá!", statusBarStyle: "default" },
   // Token de propiedad del curso: la plataforma lo busca en la app para confirmar que es nuestra.
   other: { "propiedad-token": "LEARN-CAP-8C8378DA" },
+};
+
+export const viewport: Viewport = {
+  themeColor: colors.tinta,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -33,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es" className={`${outfit.variable} h-full antialiased`}>
       <body className="min-h-full">
         <TooltipProvider>{children}</TooltipProvider>
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );
