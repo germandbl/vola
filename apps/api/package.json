@@ -24,7 +24,9 @@
     "db:studio": "drizzle-kit studio",
     "db:create-superadmin": "nest build && node dist/scripts/create-superadmin.js",
     "db:seed": "nest build && node dist/scripts/seed.js",
-    "db:export": "nest build && node dist/scripts/export-schema.js"
+    "db:export": "nest build && node dist/scripts/export-schema.js",
+    "db:backup": "scripts/backup-database.sh",
+    "db:restore-test": "scripts/restore-test.sh"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1179.0",

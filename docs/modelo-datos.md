@@ -35,6 +35,8 @@ erDiagram
   account_requests ||--o{ account_request_documents : "lleva"
   users |o--o{ audit_logs : "hace"
   organizations |o--o{ audit_logs : "registra"
+  users ||--o{ notifications : "recibe"
+  orders ||--o{ notifications : "avisa"
   drivers ||--o{ driver_merchant_assignments : "trabaja en"
 
   countries {
@@ -241,10 +243,18 @@ erDiagram
     jsonb details
     timestamp created_at
   }
+  notifications {
+    bigint id PK
+    bigint user_id FK
+    notification_kinds kind
+    bigint order_id FK
+    timestamp read_at
+    timestamp created_at
+  }
 ```
 
 Relaciones:
-- Uno a muchos: un país tiene muchas organizaciones y muchos motoristas; una organización tiene muchos usuarios, equipos y comercios; un rol tiene muchos usuarios y permisos; un usuario tiene muchos permisos y sesiones; una tarifa de envío tiene muchos rangos; un comercio tiene muchos rangos de tarifa por cantidad de pedidos y muchas sucursales; una sucursal tiene un horario por cada día de la semana; una organización tiene muchos clientes; un cliente, una sucursal y un usuario tienen muchos pedidos; un pedido tiene muchos productos; una solicitud de cuenta tiene muchos documentos; un país tiene muchas solicitudes; un usuario revisa muchas solicitudes; un usuario y una organización tienen muchas entradas en la bitácora de auditoría.
+- Uno a muchos: un país tiene muchas organizaciones y muchos motoristas; una organización tiene muchos usuarios, equipos y comercios; un rol tiene muchos usuarios y permisos; un usuario tiene muchos permisos y sesiones; una tarifa de envío tiene muchos rangos; un comercio tiene muchos rangos de tarifa por cantidad de pedidos y muchas sucursales; una sucursal tiene un horario por cada día de la semana; una organización tiene muchos clientes; un cliente, una sucursal y un usuario tienen muchos pedidos; un pedido tiene muchos productos; una solicitud de cuenta tiene muchos documentos; un país tiene muchas solicitudes; un usuario revisa muchas solicitudes; un usuario y una organización tienen muchas entradas en la bitácora de auditoría; un usuario y un pedido tienen muchos avisos.
 - Uno a uno: un usuario puede ser un motorista; un comercio puede tener una tarifa de envío.
 - Muchos a muchos: motoristas y comercios, a través de driver_merchant_assignments (un motorista atiende uno o más comercios); usuarios y equipos, a través de team_members.
 
@@ -422,3 +432,10 @@ Todas las tablas tienen `id` como llave primaria (bigint generado por la base) y
 - action es el método y la ruta de la API (por ejemplo `PUT /orders/:orderId/cancel`); status_code es lo que respondió el servidor; details guarda los ids de la ruta y, en los inicios de sesión, el email que se probó.
 - Índices: created_at, y organization_id con created_at para la lista de cada comercio.
 - Solo se insertan filas: la API no edita ni borra la bitácora.
+
+### notifications
+
+- Llaves foráneas: user_id → users (quien recibe el aviso, hoy siempre un motorista) y order_id → orders. Al borrar el usuario o el pedido: se borran sus avisos.
+- NOT NULL: user_id, kind, order_id, created_at.
+- kind solo puede ser order_assigned (le asignaron el pedido) u order_unassigned (se lo quitaron al reasignarlo o liberarlo). read_at va vacío hasta que el motorista toca "Entendido".
+- Índice: user_id con read_at, para buscar los avisos sin leer de cada motorista.

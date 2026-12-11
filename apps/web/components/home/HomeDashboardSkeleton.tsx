@@ -10,6 +10,7 @@ export function HomeDashboardSkeleton() {
           <Skeleton key={index} className="h-36 rounded-xl" />
         ))}
       </div>
+      <Skeleton className="h-80 rounded-xl" />
       <div className="grid gap-4 lg:grid-cols-3">
         <Skeleton className="h-72 rounded-xl lg:col-span-2" />
         <Skeleton className="h-72 rounded-xl" />

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/labels";
 import { getDashboard } from "@/lib/organizations-data";
 import { DailyDeliveriesChart } from "./DailyDeliveriesChart";
+import { OrderFunnelCard } from "./OrderFunnelCard";
 import { StatTile } from "./StatTile";
 import { TopBranchesCard } from "./TopBranchesCard";
 
@@ -69,6 +70,7 @@ export async function HomeDashboard() {
           href="/mapa"
         />
       </div>
+      <OrderFunnelCard funnel={dashboard.funnelThisMonth} />
       <div className="grid gap-4 lg:grid-cols-3">
         <DailyDeliveriesChart days={dashboard.dailyDeliveries} />
         <TopBranchesCard branches={dashboard.topBranchesThisMonth} />

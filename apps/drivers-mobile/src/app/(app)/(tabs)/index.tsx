@@ -2,9 +2,11 @@ import { colors, spacing } from "@vola/shared";
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from "react-native";
 import { AppText } from "@/components/AppText";
 import { ErrorMessage } from "@/components/ErrorMessage";
+import { NotificationBanner } from "@/components/NotificationBanner";
 import { OrderCard } from "@/components/OrderCard";
 import { RefreshCountdownBar } from "@/components/RefreshCountdownBar";
 import { ASSIGNED_ORDERS_INTERVAL_MS, useAssignedOrders } from "@/hooks/use-assigned-orders";
+import { useDriverNotifications } from "@/hooks/use-driver-notifications";
 
 function EmptyOrders() {
   return (
@@ -20,6 +22,7 @@ function EmptyOrders() {
 export default function OrdersScreen() {
   const assignedOrders = useAssignedOrders();
   const { orders } = assignedOrders;
+  const { notifications, dismiss } = useDriverNotifications(assignedOrders.cycle);
 
   return (
     <View style={styles.screen}>
@@ -37,7 +40,16 @@ export default function OrdersScreen() {
           />
         }
         ListHeaderComponent={
-          assignedOrders.error ? <ErrorMessage message={assignedOrders.error} /> : undefined
+          <View style={styles.header}>
+            {assignedOrders.error && <ErrorMessage message={assignedOrders.error} />}
+            {notifications.map((notification) => (
+              <NotificationBanner
+                key={notification.id}
+                notification={notification}
+                onDismiss={() => dismiss(notification.id)}
+              />
+            ))}
+          </View>
         }
         ListEmptyComponent={
           orders === null ? <ActivityIndicator color={colors.tinta} /> : <EmptyOrders />
@@ -53,4 +65,5 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, gap: spacing[4], padding: spacing[4] },
   empty: { flex: 1, justifyContent: "center", alignItems: "center", gap: spacing[2] },
   emptyText: { textAlign: "center" },
+  header: { gap: spacing[2] },
 });

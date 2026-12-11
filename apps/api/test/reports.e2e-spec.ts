@@ -94,6 +94,12 @@ describe('Reports (integration): the dashboard and the reports count only what e
       topBranchesThisMonth: [
         { branchId: ownMerchant.branchId, deliveredCount: 1 },
       ],
+      funnelThisMonth: {
+        createdCount: 2,
+        assignedCount: 1,
+        pickedUpCount: 1,
+        deliveredCount: 1,
+      },
     });
     expect(dashboard.body.dailyDeliveries).toHaveLength(DASHBOARD_DAYS);
     expect(dashboard.body.dailyDeliveries.at(-1).deliveredCount).toBe(1);
@@ -106,6 +112,12 @@ describe('Reports (integration): the dashboard and the reports count only what e
       activeCount: 1,
       withoutDriverCount: 1,
       pendingAccountRequestCount: 0,
+      funnelThisMonth: {
+        createdCount: 3,
+        assignedCount: 1,
+        pickedUpCount: 1,
+        deliveredCount: 1,
+      },
     });
   });
 

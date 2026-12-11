@@ -21,3 +21,4 @@ export * from './software-contracts.js';
 export * from './account-requests.js';
 export * from './audit-logs.js';
 export * from './reports.js';
+export * from './notifications.js';

@@ -23,6 +23,13 @@ describe('AppController (e2e)', () => {
       .expect('Hello World!');
   });
 
+  it('/health (GET) answers JSON when the database responds', async () => {
+    const response = await request(app.getHttpServer()).get('/health').expect(200);
+
+    expect(response.headers['content-type']).toContain('application/json');
+    expect(response.body).toMatchObject({ status: 'ok', database: 'ok' });
+  });
+
   afterEach(async () => {
     await app.close();
   });
