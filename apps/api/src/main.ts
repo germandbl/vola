@@ -1,12 +1,8 @@
-import { existsSync } from 'node:fs';
+import './instrument.js';
 import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 import { logRequest } from './common/request-logger.js';
-
-if (existsSync('.env')) {
-  process.loadEnvFile();
-}
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);

@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
+import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
 import { AccountRequestsModule } from './account-requests/account-requests.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -24,6 +26,7 @@ import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
+    SentryModule.forRoot(),
     DatabaseModule,
     AccountRequestsModule,
     AuditLogsModule,
@@ -46,6 +49,7 @@ import { UsersModule } from './users/users.module.js';
     UsersModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  // Manda a Sentry los errores inesperados (500); los 4xx son respuestas esperadas y no se reportan.
+  providers: [AppService, { provide: APP_FILTER, useClass: SentryGlobalFilter }],
 })
 export class AppModule {}
