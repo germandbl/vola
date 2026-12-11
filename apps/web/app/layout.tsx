@@ -9,9 +9,21 @@ const outfit = Outfit({
   weight: ["400", "600", "700", "800"],
 });
 
+const SITE_DESCRIPTION =
+  "Panel de Volá! para comercios en Centroamérica: creá pedidos, asigná motoristas, seguí cada entrega en el mapa y cuadrá el efectivo.";
+
 export const metadata: Metadata = {
   title: "Volá! · Panel",
-  description: "Panel de comercios y administradores de Volá!",
+  description: SITE_DESCRIPTION,
+  applicationName: "Volá!",
+  openGraph: {
+    type: "website",
+    siteName: "Volá!",
+    title: "Volá! · Delivery para comercios en Centroamérica",
+    description: SITE_DESCRIPTION,
+    locale: "es_419",
+  },
+  twitter: { card: "summary_large_image" },
   // Token de propiedad del curso: la plataforma lo busca en la app para confirmar que es nuestra.
   other: { "propiedad-token": "LEARN-CAP-8C8378DA" },
 };
