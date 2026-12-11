@@ -1,5 +1,5 @@
 {
-  "generado_at": "2026-12-05T23:28:08Z",
+  "generado_at": "2026-12-11T02:39:16Z",
   "motor": "postgres",
   "control_acceso": "servidor",
   "verificacion_path": "packages/shared/src/organization-access.ts",
@@ -188,7 +188,7 @@
     },
     {
       "nombre": "audit_logs",
-      "filas": 0,
+      "filas": 8,
       "columnas": [
         {
           "nombre": "id",
@@ -231,6 +231,18 @@
           "tipo": "timestamp without time zone",
           "pk": false,
           "nulo": false
+        },
+        {
+          "nombre": "before",
+          "tipo": "jsonb",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "after",
+          "tipo": "jsonb",
+          "pk": false,
+          "nulo": true
         }
       ],
       "indices": [
@@ -479,7 +491,7 @@
     },
     {
       "nombre": "customers",
-      "filas": 5,
+      "filas": 21,
       "columnas": [
         {
           "nombre": "id",
@@ -734,7 +746,7 @@
     },
     {
       "nombre": "invoices",
-      "filas": 1,
+      "filas": 2,
       "columnas": [
         {
           "nombre": "id",
@@ -883,6 +895,63 @@
       "politicas_rls": []
     },
     {
+      "nombre": "notifications",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "bigint",
+          "pk": true,
+          "nulo": false
+        },
+        {
+          "nombre": "user_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "kind",
+          "tipo": "notification_kinds",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "order_id",
+          "tipo": "bigint",
+          "pk": false,
+          "nulo": false
+        },
+        {
+          "nombre": "read_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": true
+        },
+        {
+          "nombre": "created_at",
+          "tipo": "timestamp without time zone",
+          "pk": false,
+          "nulo": false
+        }
+      ],
+      "indices": [
+        "notifications_pkey",
+        "notifications_user_read_at_index"
+      ],
+      "relaciones": [
+        {
+          "columna": "order_id",
+          "referencia": "orders.id"
+        },
+        {
+          "columna": "user_id",
+          "referencia": "users.id"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
       "nombre": "order_count_fee_ranges",
       "filas": 2,
       "columnas": [
@@ -931,7 +1000,7 @@
     },
     {
       "nombre": "order_items",
-      "filas": 5,
+      "filas": 819,
       "columnas": [
         {
           "nombre": "id",
@@ -983,7 +1052,7 @@
     },
     {
       "nombre": "orders",
-      "filas": 5,
+      "filas": 408,
       "columnas": [
         {
           "nombre": "id",
@@ -1190,7 +1259,7 @@
     },
     {
       "nombre": "order_status_changes",
-      "filas": 20,
+      "filas": 1632,
       "columnas": [
         {
           "nombre": "id",
