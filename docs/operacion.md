@@ -14,6 +14,16 @@ Medidas con Lighthouse 12.8 en modo teléfono (red y CPU limitadas). En local, c
 
 SEO no llegaba a 100 porque no había `robots.txt`: la dirección redirigía al login.
 
+### Después: producción, 10 de diciembre de 2026
+
+La misma página, ya con la semana 9 publicada. Mediana de 3 corridas.
+
+| Rendimiento | Accesibilidad | Buenas prácticas | SEO | FCP | LCP | TBT | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 100 | 100 | 100 | 100 | 1.0 s | 1.8 s | 12 ms | 0 |
+
+`/api/health` en producción responde en 0.26 s.
+
 ### Antes y después en la misma computadora
 
 Build de producción (`next build` y `next start`) de `main` y de la rama de la semana 9, con la misma API y la misma base local.
