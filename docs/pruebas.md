@@ -65,6 +65,10 @@ Qué puede salir mal: una orden que salta estados, datos inválidos guardados o 
 | Si falla la subida de un documento, no se guarda la solicitud ni queda ningún archivo en el bucket | Integración | `account-requests.e2e-spec.ts` |
 | Un email con cuenta o con una solicitud en revisión no puede pedir otra | Integración | `account-requests.e2e-spec.ts` |
 | Una solicitud no se aprueba dos veces (409) | Integración | `account-requests.e2e-spec.ts` |
+| Volá! marca la preparación paso a paso, completa una orden y la cancela solo con motivo; una orden terminada no se cancela (409) | Integración | `order-management.e2e-spec.ts` |
+| Al asignar, reasignar o liberar una orden, el motorista que la recibe o la pierde tiene un aviso, y nadie marca como leído el aviso de otro | Integración | `notifications.e2e-spec.ts` |
+| Embudo del mes y tasa de entrega: cada usuario cuenta solo sus órdenes | Unitaria e integración | `reports.spec.ts`, `reports.e2e-spec.ts` |
+| El endpoint de salud responde JSON cuando la base contesta | Integración | `app.e2e-spec.ts` |
 
 ### 4. Lo que no se prueba automáticamente y por qué
 
