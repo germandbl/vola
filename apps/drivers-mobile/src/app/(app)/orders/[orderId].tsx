@@ -1,12 +1,14 @@
 import {
+  OrderStatus,
   PREPARATION_STATUS_LABEL,
   PaymentMethod,
   colors,
   findDriverNextStatus,
   spacing,
+  type DriverOrderDetail,
 } from "@vola/shared";
 import { useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { AppText } from "@/components/AppText";
 import { Card } from "@/components/Card";
 import { ErrorMessage } from "@/components/ErrorMessage";
@@ -23,6 +25,25 @@ const TOTAL_LABEL: Record<PaymentMethod, string> = {
   [PaymentMethod.Card]: "Total, ya pagado con tarjeta",
   [PaymentMethod.Cash]: "Total a cobrar en efectivo",
 };
+
+function describeDeliveryCheck(order: DriverOrderDetail): string {
+  if (order.paymentMethod === PaymentMethod.Card) {
+    return "Ya no vas a poder cambiarla. Confirmá que el cliente recibió su pedido.";
+  }
+  return `Confirmá que cobraste ${formatMoney(order.total, order.currency)} en efectivo. Ya no vas a poder cambiarla.`;
+}
+
+// Marcar entregada no se puede deshacer y deja el efectivo a cargo del motorista: se confirma antes.
+function confirmBeforeDelivering(order: DriverOrderDetail, advance: () => void): void {
+  if (findDriverNextStatus(order.status) !== OrderStatus.Delivered) {
+    advance();
+    return;
+  }
+  Alert.alert(`¿Entregaste la orden #${order.id}?`, describeDeliveryCheck(order), [
+    { text: "Todavía no", style: "cancel" },
+    { text: "Sí, la entregué", onPress: advance },
+  ]);
+}
 
 export default function OrderDetailScreen() {
   const { orderId } = useLocalSearchParams<{ orderId: string }>();
@@ -84,7 +105,7 @@ export default function OrderDetailScreen() {
           status={order.status}
           isChangingStatus={orderDetail.isChangingStatus}
           cancellationReasonError={orderDetail.cancellationReasonError}
-          onAdvance={orderDetail.advance}
+          onAdvance={() => confirmBeforeDelivering(order, orderDetail.advance)}
           onCancel={orderDetail.cancel}
         />
       </Card>
