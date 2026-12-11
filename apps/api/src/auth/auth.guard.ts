@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import * as Sentry from '@sentry/nestjs';
 import type { AuthenticatedRequest } from './authenticated-request.js';
 import { AuthService } from './auth.service.js';
 import { IS_PUBLIC_KEY } from './public.decorator.js';
@@ -41,6 +42,8 @@ export class AuthGuard implements CanActivate {
     }
 
     request.user = user;
+    // Solo el id: Sentry muestra a cuántos usuarios afecta un error sin guardar quiénes son.
+    Sentry.setUser({ id: String(user.id) });
     request.sessionToken = token;
     return true;
   }

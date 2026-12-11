@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import type { NextFunction, Response } from 'express';
 import type { AuthenticatedRequest } from '../auth/authenticated-request.js';
 
@@ -23,15 +24,27 @@ export function logRequest(
   response.on('finish', () => {
     const durationMs = Math.round(performance.now() - startedAt);
     const line = `${request.method} ${request.path} ${response.statusCode} ${durationMs}ms ${describeUser(request)}`;
+    // Los mismos datos van como atributos a Sentry Logs, para filtrar por ruta, estado o usuario.
+    const attributes = {
+      method: request.method,
+      path: request.path,
+      statusCode: response.statusCode,
+      durationMs,
+      userId: request.user?.id,
+      organizationId: request.user?.organizationId,
+    };
     if (response.statusCode >= HTTP_SERVER_ERROR) {
       logger.error(line);
+      Sentry.logger.error(line, attributes);
       return;
     }
     if (response.statusCode >= HTTP_CLIENT_ERROR) {
       logger.warn(line);
+      Sentry.logger.warn(line, attributes);
       return;
     }
     logger.log(line);
+    Sentry.logger.info(line, attributes);
   });
   next();
 }
