@@ -1,6 +1,8 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { RotateCw } from "lucide-react";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -11,10 +13,15 @@ import {
 } from "@/components/ui/empty";
 
 interface DashboardErrorProps {
+  error: Error & { digest?: string };
   retry: () => void;
 }
 
-export default function DashboardError({ retry }: DashboardErrorProps) {
+export default function DashboardError({ error, retry }: DashboardErrorProps) {
+  useEffect(() => {
+    Sentry.captureException(error);
+  }, [error]);
+
   return (
     <Empty role="alert" className="border border-solid bg-card">
       <EmptyHeader>
