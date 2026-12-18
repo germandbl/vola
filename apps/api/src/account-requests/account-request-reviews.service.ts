@@ -3,8 +3,10 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import {
   AccountRequestStatus,
   AccountRequestType,
@@ -34,7 +36,12 @@ import { drivers } from '../drivers/drivers.schema.js';
 import { organizations } from '../organizations/organizations.schema.js';
 import { users } from '../users/users.schema.js';
 import { DocumentStorageService } from '../document-storage/document-storage.service.js';
+import { EmailService, type Email } from '../emails/email.service.js';
 import { UsersService } from '../users/users.service.js';
+import {
+  createApprovalEmail,
+  createRejectionEmail,
+} from './account-request-emails.js';
 import {
   accountRequestDocuments,
   accountRequests,
@@ -81,10 +88,13 @@ function toSummary<T extends { createdAt: Date; reviewedAt: Date | null }>(row: 
 
 @Injectable()
 export class AccountRequestReviewsService {
+  private readonly logger = new Logger(AccountRequestReviewsService.name);
+
   constructor(
     @Inject(DATABASE) private readonly database: Database,
     private readonly usersService: UsersService,
     private readonly documentStorageService: DocumentStorageService,
+    private readonly emailService: EmailService,
   ) {}
 
   async findPage(
@@ -178,7 +188,7 @@ export class AccountRequestReviewsService {
 
   async approve(user: AuthUser, requestId: number): Promise<void> {
     assertCanReview(user);
-    await this.database.transaction(async (transaction) => {
+    const reviewedRequest = await this.database.transaction(async (transaction) => {
       const request = await this.lockPendingRequest(transaction, requestId);
       const existingUser = await this.usersService.findByEmail(request.email);
       if (existingUser) {
@@ -200,7 +210,9 @@ export class AccountRequestReviewsService {
           createdUserId,
         })
         .where(eq(accountRequests.id, requestId));
+      return request;
     });
+    await this.sendReviewEmail(() => createApprovalEmail(reviewedRequest));
   }
 
   async reject(
@@ -209,8 +221,8 @@ export class AccountRequestReviewsService {
     form: AccountRequestRejectionForm,
   ): Promise<void> {
     assertCanReview(user);
-    await this.database.transaction(async (transaction) => {
-      await this.lockPendingRequest(transaction, requestId);
+    const reviewedRequest = await this.database.transaction(async (transaction) => {
+      const request = await this.lockPendingRequest(transaction, requestId);
       await transaction
         .update(accountRequests)
         .set({
@@ -221,7 +233,23 @@ export class AccountRequestReviewsService {
           reviewedAt: new Date(),
         })
         .where(eq(accountRequests.id, requestId));
+      return request;
     });
+    await this.sendReviewEmail(() =>
+      createRejectionEmail(reviewedRequest, form.reason),
+    );
+  }
+
+  // Se manda después de guardar la revisión: si Resend falla, la revisión ya quedó hecha y repetirla daría conflicto.
+  // La persona igual ve el resultado con su código en "Estado de solicitud"; el error queda en Sentry para reenviarlo.
+  // Recibe una función para que un error al armar el correo (por ejemplo, falta WEB_URL) tampoco tumbe la revisión.
+  private async sendReviewEmail(createEmail: () => Email): Promise<void> {
+    try {
+      await this.emailService.send(createEmail());
+    } catch (error) {
+      this.logger.error('Could not send the account review email', error);
+      Sentry.captureException(error);
+    }
   }
 
   // FOR UPDATE: si dos personas revisan a la vez, la segunda ve la solicitud ya revisada.
