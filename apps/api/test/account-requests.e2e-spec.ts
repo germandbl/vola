@@ -15,6 +15,7 @@ import {
   createTestApp,
   findCountryId,
   getDocumentStorage,
+  getEmailService,
   logIn,
   resetDatabase,
 } from './support/test-app.js';
@@ -112,6 +113,9 @@ describe('Account requests (integration): asking for an account and checking its
 
     const approved = await findStatus(code).expect(200);
     expect(approved.body.status).toBe(AccountRequestStatus.Approved);
+    const [approvalEmail] = getEmailService(app).findSentTo(MERCHANT_EMAIL);
+    expect(approvalEmail.subject).toBe('Tu cuenta de Volá! ya está lista');
+    expect(approvalEmail.text).toContain('/login');
 
     const merchantToken = await logIn(app, MERCHANT_EMAIL);
     const me = await sendAs(app, merchantToken).get('/auth/me').expect(200);
@@ -189,6 +193,8 @@ describe('Account requests (integration): asking for an account and checking its
       status: AccountRequestStatus.Rejected,
       rejectionReason: 'La licencia está vencida.',
     });
+    const [rejectionEmail] = getEmailService(app).findSentTo(DRIVER_EMAIL);
+    expect(rejectionEmail.text).toContain('Motivo: La licencia está vencida.');
     await request(app.getHttpServer())
       .post('/auth/login')
       .send({ email: DRIVER_EMAIL, password: TEST_PASSWORD })
@@ -210,8 +216,9 @@ describe('Account requests (integration): asking for an account and checking its
     expect(emails).not.toContain(OTHER_DRIVER_EMAIL);
   });
 
-  it('creates a Volá! driver profile when a driver request is approved', async () => {
+  it('creates a Volá! driver profile when a driver request is approved, even if the email fails', async () => {
     const requestId = await findPendingRequestId(DRIVER_EMAIL);
+    getEmailService(app).failNextSend();
     await sendAs(app, superadminToken).post(`/account-requests/${requestId}/approval`).expect(204);
 
     const driverToken = await logIn(app, DRIVER_EMAIL);
