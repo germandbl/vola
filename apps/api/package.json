@@ -24,6 +24,7 @@
     "db:studio": "drizzle-kit studio",
     "db:create-superadmin": "nest build && node dist/scripts/create-superadmin.js",
     "db:seed": "nest build && node dist/scripts/seed.js",
+    "db:create-demo-accounts": "nest build && node dist/scripts/create-demo-accounts.js",
     "db:export": "nest build && node dist/scripts/export-schema.js",
     "db:backup": "scripts/backup-database.sh",
     "db:restore-test": "scripts/restore-test.sh"

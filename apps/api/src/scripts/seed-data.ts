@@ -43,7 +43,7 @@ export interface SeedOrganization {
   merchants: SeedMerchant[];
 }
 
-function createOpeningHours(
+export function createOpeningHours(
   opensAt: string,
   closesAt: string,
   closedDays: DayOfWeek[] = [],
