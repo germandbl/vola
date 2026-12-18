@@ -6,6 +6,10 @@
 - Pruebas: los correos de aprobación y de rechazo, y que la aprobación se guarde aunque falle el envío.
 - Cuentas de demostración: el script `db:create-demo-accounts` crea una cuenta por rol (superadmin, administrador y agente de Volá!, administrador y agente de un comercio, y motorista) y el comercio ficticio "Pupusería La Demo" con su sucursal y su tarifa. Lo corrí en producción.
 - Manual de usuario por rol en `docs/manual.md`, con pasos y 32 capturas en `docs/manual/`.
+- README final: estructura del repo, variables de entorno sin valores, cómo publicar cada parte y enlaces a toda la documentación.
+- Recorrido guiado de la demo en `docs/demo.md`: los 4 pasos con su URL, las cuentas demo y el guion de cinco minutos.
+- Presentación del producto publicada en https://vola-omega.vercel.app/presentacion.html: un solo HTML sin archivos externos, con las 8 secciones.
+- Publiqué el release `semana-10`.
 
 ## Por qué
 
@@ -25,12 +29,16 @@ Para la demo y la sustentación hace falta poder entrar con cada rol sin usar da
 - Moví las funciones del seed a `seed-helpers.ts` para que el script de demo las use sin copiarlas.
 - Las capturas del manual se tomaron en local con los datos ficticios del seed, no en producción, para no mostrar datos reales. Las de la app de motoristas salen del simulador de iPhone, porque la app no corre en su versión web.
 - El manual va ordenado por rol para que cada persona lea solo su parte.
+- La presentación vive en `apps/web/public`, así se publica con la web en cada deploy y no necesita otro hosting. La fuente, el logo y las capturas van dentro del archivo como data URI, y el diagrama de arquitectura es un SVG escrito en el mismo HTML.
+- El recorrido sigue una sola orden de principio a fin con tres roles: el comercio la crea, el motorista la entrega y Volá! recibe el efectivo. Es el flujo central del producto.
+- Las contraseñas de las cuentas demo no están en el README ni en `docs/demo.md`, porque el repo es público.
 
 ## Qué le pedí a la IA
 
 - Revisar el piso de app completa contra el repo. Encontró que el punto de notificaciones no cumplía y propuso los correos de solicitudes de cuenta.
 - Implementarlo con Resend, hacer el commit, abrir el PR y escribir esta bitácora.
 - Crear las cuentas de demostración con un script y escribir el manual por rol con capturas tomadas en local. El script en producción lo corrí yo.
+- Revisar qué faltaba de la entrega de la semana 10 y hacerlo todo: mezclar los PRs, el README final, el recorrido guiado, la presentación y el release.
 
 ## Qué acepté, cambié o descarté
 
